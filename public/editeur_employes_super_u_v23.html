@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Éditeur d'Employés — Super U Tycoon v23</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #162238;
+    --panel2: #1e2e4a;
+    --border: #334e78;
+    --gold: #f5b935;
+    --blue: #2563eb;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --danger: #ef4444;
+    --green: #22c55e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+  }
+
+  /* TOPBAR */
+  .topbar {
+    height: 54px; background: linear-gradient(180deg, #1d5bbf 0%, #103c86 100%);
+    border-bottom: 2.5px solid var(--gold);
+    display: flex; align-items: center; gap: 8px; padding: 0 12px;
+    flex-shrink: 0; overflow-x: auto; white-space: nowrap;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.4);
+  }
+  .brand {
+    font-weight: 900; font-size: 14px; color: #fff; margin-right: 6px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .brand span.ver {
+    background: var(--gold); color: #3a1f07; padding: 2px 7px;
+    border-radius: 99px; font-size: 11px; font-weight: 900;
+  }
+  .sep { width: 1px; height: 26px; background: rgba(255,255,255,0.22); margin: 0 2px; flex-shrink: 0; }
+  .btn {
+    background: rgba(15,23,42,0.55); border: 1.5px solid rgba(255,255,255,0.25);
+    color: #fff; padding: 6px 10px; border-radius: 9px; font-size: 12px;
+    font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    transition: all 0.14s ease; flex-shrink: 0;
+  }
+  .btn:hover { background: rgba(59,130,246,0.5); border-color: var(--gold); }
+  .btn.green { background: linear-gradient(180deg, #22c55e, #15803d); border-color: #86efac; }
+  .btn.gold { background: linear-gradient(180deg, #fde047, #d97706); color: #3a1f07; border-color: #fef08a; }
+  .btn.danger { background: linear-gradient(180deg, #ef4444, #b91c1c); border-color: #fca5a5; }
+  .btn.small { padding: 4px 8px; font-size: 11px; }
+
+  /* WORKSPACE */
+  .workspace { flex: 1; display: flex; min-height: 0; }
+
+  /* LEFT LIST */
+  .sidebar {
+    width: 310px; background: var(--panel); border-right: 1.5px solid var(--border);
+    display: flex; flex-direction: column; flex-shrink: 0; min-height: 0;
+  }
+  .filter-box {
+    padding: 9px; background: #101b2e; border-bottom: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .filter-box input, .filter-box select {
+    width: 100%; padding: 7px 9px; border-radius: 8px; border: 1.5px solid var(--border);
+    background: #0f172a; color: #fff; font-size: 12px; outline: none;
+  }
+  .filter-box input:focus, .filter-box select:focus { border-color: var(--gold); }
+  .filter-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .stats-strip {
+    display: flex; justify-content: space-between; font-size: 11px; color: var(--muted);
+    padding: 6px 10px; background: #0d1626; border-bottom: 1px solid var(--border);
+  }
+  .stats-strip b { color: var(--gold); }
+  .emp-list { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .emp-row {
+    background: var(--panel2); border: 1.5px solid var(--border); border-radius: 11px;
+    padding: 7px 9px; display: flex; align-items: center; gap: 9px; cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .emp-row:hover { border-color: var(--gold); }
+  .emp-row.active {
+    border-color: var(--gold); background: rgba(37, 99, 235, 0.32);
+    box-shadow: 0 0 0 2px rgba(245,185,53,0.3);
+  }
+  .emp-thumb {
+    width: 44px; height: 48px; border-radius: 8px; background: #0f172a;
+    border: 1.5px solid rgba(255,255,255,0.18); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .emp-thumb img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+  .emp-row-info { flex: 1; min-width: 0; }
+  .emp-row-name {
+    font-weight: 800; font-size: 13px; color: #fff; display: flex; align-items: center; gap: 5px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .emp-row-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .rar-dot {
+    font-size: 9.5px; font-weight: 900; padding: 1px 6px; border-radius: 99px; color: #fff;
+  }
+  .starter-tag {
+    font-size: 9px; background: #22c55e; color: #052e16; font-weight: 900;
+    padding: 1px 5px; border-radius: 99px;
+  }
+
+  /* MAIN EDITOR */
+  .editor-main {
+    flex: 1; overflow-y: auto; padding: 16px 20px 40px 20px; min-width: 0;
+  }
+  .warn-banner {
+    background: rgba(245, 158, 11, 0.14); border: 1.5px solid var(--gold);
+    border-radius: 12px; padding: 9px 12px; margin-bottom: 14px; font-size: 12px;
+    color: #fde68a; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .hero-header {
+    display: grid; grid-template-columns: 220px 1fr; gap: 16px;
+    background: linear-gradient(135deg, #162540 0%, #101b2e 100%);
+    border: 2px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 16px;
+  }
+  .preview-card {
+    border-radius: 14px; padding: 10px; display: flex; flex-direction: column;
+    align-items: center; justify-content: space-between; position: relative;
+    border: 2px solid var(--gold); min-height: 230px;
+  }
+  .preview-badge {
+    position: absolute; top: 8px; left: 8px; font-size: 10px; font-weight: 900;
+    padding: 2px 8px; border-radius: 99px; color: #fff; border: 1px solid rgba(255,255,255,0.4);
+  }
+  .preview-img-wrap {
+    width: 100%; height: 155px; display: flex; align-items: flex-end; justify-content: center;
+  }
+  .preview-img-wrap img {
+    max-width: 100%; max-height: 100%; object-fit: contain;
+    filter: drop-shadow(0 6px 12px rgba(0,0,0,0.45));
+  }
+  .sprites-mini {
+    display: flex; gap: 10px; margin-top: 8px; width: 100%; justify-content: center;
+    background: rgba(15,23,42,0.55); border-radius: 9px; padding: 5px;
+  }
+  .sprite-slot {
+    display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 9.5px; color: #cbd5e1;
+  }
+  .sprite-slot img { width: 32px; height: 38px; object-fit: contain; }
+
+  .section-card {
+    background: var(--panel); border: 1.5px solid var(--border); border-radius: 14px;
+    padding: 13px 15px; margin-bottom: 14px;
+  }
+  .section-head {
+    font-weight: 900; font-size: 13px; color: var(--gold); margin-bottom: 10px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 6px;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .grid-6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 10.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 7px 9px; border-radius: 8px; border: 1.5px solid var(--border);
+    background: #0f172a; color: #fff; font-size: 12.5px; font-weight: 600;
+  }
+  .field textarea { resize: vertical; min-height: 58px; font-family: inherit; }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--gold); }
+  .field input[type="color"] { padding: 2px 4px; height: 34px; cursor: pointer; }
+  .check-pill {
+    display: flex; align-items: center; gap: 8px; background: #0f172a;
+    border: 1.5px solid var(--border); border-radius: 8px; padding: 7px 10px;
+    font-size: 12.5px; font-weight: 700; cursor: pointer; height: 34px;
+  }
+  .check-pill input { width: 16px; height: 16px; margin: 0; accent-color: var(--gold); }
+
+  /* MODAL */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.74);
+    display: none; align-items: center; justify-content: center; z-index: 900; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 780px; background: var(--panel);
+    border: 2px solid var(--gold); border-radius: 16px; padding: 16px;
+    display: flex; flex-direction: column; gap: 10px; max-height: 88vh; overflow-y: auto;
+  }
+  .modal-box textarea {
+    width: 100%; height: 220px; background: #0b1220; color: #93c5fd;
+    border: 1.5px solid var(--border); border-radius: 10px; padding: 10px;
+    font-family: ui-monospace, Consolas, monospace; font-size: 11.5px;
+  }
+  .code-line {
+    background: #0b1220; border: 1.5px solid var(--border); border-radius: 8px;
+    padding: 8px 10px; font-family: ui-monospace, Consolas, monospace; font-size: 11px;
+    color: #86efac; word-break: break-all;
+  }
+
+  .toast {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: #103c86; border: 2px solid var(--gold); color: #fff;
+    padding: 9px 18px; border-radius: 99px; font-weight: 800; font-size: 13px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5); opacity: 0; pointer-events: none;
+    transition: all 0.22s ease; z-index: 999;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 900px) {
+    .workspace { flex-direction: column; }
+    .sidebar { width: 100%; height: 230px; border-right: none; border-bottom: 1.5px solid var(--border); }
+    .hero-header { grid-template-columns: 1fr; }
+    .grid-6 { grid-template-columns: repeat(3, 1fr); }
+    .grid-5 { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">👷 Super U Employee Editor <span class="ver">v23</span></div>
+  <div class="sep"></div>
+  <button class="btn green" id="btnNewEmp">➕ Nouvel Employé</button>
+  <button class="btn" id="btnDupEmp">📑 Dupliquer</button>
+  <button class="btn danger" id="btnDelEmp">🗑️ Supprimer</button>
+  <div class="sep"></div>
+  <button class="btn" id="btnUndo" title="Annuler (Ctrl+Z)">↩️</button>
+  <button class="btn" id="btnRedo" title="Rétablir (Ctrl+Y)">↪️</button>
+  <div class="sep"></div>
+  <label class="btn" title="Charger le dossier www/assets/employees si ouvert depuis le Bureau">
+    📁 Dossier Employés <input type="file" id="dirEmployees" webkitdirectory multiple hidden>
+  </label>
+  <label class="btn" title="Importer un fichier employees.js ou JSON">
+    📥 Importer <input type="file" id="fileImport" accept=".js,.json" hidden>
+  </label>
+  <button class="btn gold" id="btnExport">📤 Exporter employees.js</button>
+  <button class="btn" id="btnReset">♻️ Reset v23</button>
+</div>
+
+<div class="workspace">
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar">
+    <div class="filter-box">
+      <input type="text" id="searchInput" placeholder="🔍 Rechercher prénom, ID, compétence...">
+      <div class="filter-row">
+        <select id="filterRarity">
+          <option value="all">Toutes raretés</option>
+          <option value="LEGENDAIRE">Légendaire</option>
+          <option value="EPIQUE">Épique</option>
+          <option value="RARE">Rare</option>
+          <option value="COMMUN">Commun</option>
+        </select>
+        <select id="filterDept">
+          <option value="all">Tous rayons</option>
+        </select>
+      </div>
+    </div>
+    <div class="stats-strip">
+      <span>Total : <b id="cntTotal">21</b></span>
+      <span>Départ : <b id="cntStarter">7</b></span>
+      <span>Images : <b id="cntImgs">0</b></span>
+    </div>
+    <div class="emp-list" id="empList"></div>
+  </aside>
+
+  <!-- RIGHT EDITOR -->
+  <main class="editor-main" id="editorMain"></main>
+</div>
+
+<!-- EXPORT MODAL -->
+<div class="modal-bg" id="exportModal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <b style="color:var(--gold);font-size:15px;">📤 Exporter www/js/data/employees.js</b>
+      <button class="btn" id="btnCloseExport">✕ Fermer</button>
+    </div>
+    <div style="font-size:12px;color:#cbd5e1;">
+      Télécharge directement <code>employees.js</code> et remplace celui dans <code>www/js/data/employees.js</code>.
+    </div>
+    <textarea id="exportCode" readonly></textarea>
+    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+      <button class="btn gold" id="btnCopyJs">📋 Copier employees.js</button>
+      <button class="btn green" id="btnDownloadJs">💾 Télécharger employees.js</button>
+      <button class="btn" id="btnDownloadJson">📦 Backup JSON</button>
+    </div>
+    <div style="border-top:1px solid var(--border);padding-top:10px;margin-top:4px;">
+      <div style="font-size:12px;font-weight:800;color:var(--gold);margin-bottom:5px;">
+        🗺️ Ligne EMP_SPRITE_IDS (pour <code>www/js/engine/isoRenderer.js</code> si tu as ajouté ou renommé des employés) :
+      </div>
+      <div class="code-line" id="exportSpriteIds"></div>
+      <button class="btn small" id="btnCopySpriteIds" style="margin-top:6px;">📋 Copier EMP_SPRITE_IDS</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const STORAGE_KEY = 'super_u_emp_editor_v23';
+  const EMP_HEADER = "window.GAME_DATA = window.GAME_DATA || {};\n\nwindow.GAME_DATA.RARITIES = {\n  COMMUN: { id: 'COMMUN', label: 'COMMUN', color: '#64748b', bg: '#334155', maxLevel: 60, starFragReq: 5, recruitCost: 450, mult: 1.0 },\n  RARE: { id: 'RARE', label: 'RARE', color: '#38bdf8', bg: '#0369a1', maxLevel: 80, starFragReq: 5, recruitCost: 1200, mult: 1.25 },\n  EPIQUE: { id: 'EPIQUE', label: 'ÉPIQUE', color: '#c084fc', bg: '#6b21a8', maxLevel: 90, starFragReq: 5, recruitCost: 2600, mult: 1.55 },\n  LEGENDAIRE: { id: 'LEGENDAIRE', label: 'LÉGENDAIRE', color: '#fbbf24', bg: '#b45309', maxLevel: 100, starFragReq: 10, recruitCost: 5200, mult: 2.0 }\n};\n\nwindow.GAME_DATA.ROLE_EQUIPMENTS = {\n  epicerie: [\n    { id: 'cutter', name: 'Cutter Sécurité Pro', icon: '🔪', stat: 'vitesse' },\n    { id: 'scanner', name: 'Scanner Douchette', icon: '📡', stat: 'qualite' },\n    { id: 'roll', name: 'Roll de Réassort', icon: '🛒', stat: 'endurance' },\n    { id: 'plv', name: 'Kit Balisage Promo', icon: '🏷️', stat: 'satisfaction' }\n  ],\n  boucherie: [\n    { id: 'couteau', name: 'Couteau de Boucher', icon: '🔪', stat: 'vitesse' },\n    { id: 'billot', name: 'Billot Pro Hygiène', icon: '🪵', stat: 'qualite' },\n    { id: 'tablier', name: 'Tablier Maille Inox', icon: '🦺', stat: 'endurance' },\n    { id: 'balance', name: 'Balance Précision', icon: '⚖️', stat: 'satisfaction' }\n  ],\n  fromagerie: [\n    { id: 'lyre', name: 'Lyre à Fromage Pro', icon: '🧀', stat: 'vitesse' },\n    { id: 'cave', name: 'Kit Affinage Humide', icon: '🌡️', stat: 'qualite' },\n    { id: 'papier', name: 'Papier Parchemin U', icon: '📜', stat: 'endurance' },\n    { id: 'degust', name: 'Plateau Dégustation', icon: '🍽️', stat: 'satisfaction' }\n  ],\n  boulangerie: [\n    { id: 'pelle', name: 'Pelle de Boulanger', icon: '🥖', stat: 'vitesse' },\n    { id: 'petrin', name: 'Pétrin Artisanal', icon: '🥣', stat: 'qualite' },\n    { id: 'gants', name: 'Gants Haute Chaleur', icon: '🧤', stat: 'endurance' },\n    { id: 'vitrine_kit', name: 'Paniers Osier Chauds', icon: '🧺', stat: 'satisfaction' }\n  ],\n  fruits_legumes: [\n    { id: 'caisse_fl', name: 'Cagettes Primeur', icon: '🧺', stat: 'vitesse' },\n    { id: 'brumisateur', name: 'Brumisateur Fraîcheur', icon: '💧', stat: 'qualite' },\n    { id: 'trans_fl', name: 'Diable Léger Alu', icon: '🛒', stat: 'endurance' },\n    { id: 'ardoise', name: 'Ardoises Terroir', icon: '🪧', stat: 'satisfaction' }\n  ],\n  frais: [\n    { id: 'thermo', name: 'Sonde Chaîne Froid', icon: '🌡️', stat: 'qualite' },\n    { id: 'gants_froid', name: 'Gants Thermiques', icon: '🧤', stat: 'endurance' },\n    { id: 'roll_frais', name: 'Roll Isotherme', icon: '🧊', stat: 'vitesse' },\n    { id: 'dlc', name: 'Lecteur DLC Rapide', icon: '📡', stat: 'satisfaction' }\n  ],\n  liquide: [\n    { id: 'trans_liq', name: 'Transpalette Électrique', icon: '🚜', stat: 'vitesse' },\n    { id: 'ceinture', name: 'Ceinture Ergonomique', icon: '🦺', stat: 'endurance' },\n    { id: 'palette', name: 'Filmuse Packs', icon: '📦', stat: 'qualite' },\n    { id: 'promo_liq', name: 'Totem Promo Packs', icon: '🏷️', stat: 'satisfaction' }\n  ],\n  caisses: [\n    { id: 'douchette_caisse', name: 'Scanner Bi-Optique', icon: '📡', stat: 'vitesse' },\n    { id: 'tapis_pro', name: 'Commande Tapis Tactile', icon: '🎛️', stat: 'qualite' },\n    { id: 'siege', name: 'Siège Ergonomique', icon: '💺', stat: 'endurance' },\n    { id: 'sourire', name: 'Badge Carte U VIP', icon: '💳', stat: 'satisfaction' }\n  ],\n  drive: [\n    { id: 'pda', name: 'Terminal Picking Vocal', icon: '📱', stat: 'vitesse' },\n    { id: 'bacs', name: 'Chariot 8 Bacs Drive', icon: '🛒', stat: 'endurance' },\n    { id: 'glaciere', name: 'Sacs Isothermes Pro', icon: '🧊', stat: 'qualite' },\n    { id: 'borne', name: 'Borne Accueil Express', icon: '🚦', stat: 'satisfaction' }\n  ],\n  default: [\n    { id: 'outil_1', name: 'Outil Métier Pro', icon: '🛠️', stat: 'vitesse' },\n    { id: 'outil_2', name: 'Contrôle Qualité U', icon: '✅', stat: 'qualite' },\n    { id: 'outil_3', name: 'Équipement Confort', icon: '🦺', stat: 'endurance' },\n    { id: 'outil_4', name: 'Support Client & PLV', icon: '⭐', stat: 'satisfaction' }\n  ]\n};";
+  const DEPARTMENTS = [
+  { id: 'direction', name: 'Direction / Magasin', short: 'Direction', icon: '👑', color: '#f59e0b', type: 'global', related: [] },
+  { id: 'epicerie', name: 'Épicerie', short: 'Épicerie', icon: '🥫', color: '#ea580c', type: 'aisle', related: ['bazar', 'hygiene', 'liquide'] },
+  { id: 'frais', name: 'Frais', short: 'Frais', icon: '🥛', color: '#0284c7', type: 'aisle', related: ['fromagerie', 'charcuterie', 'fruits_legumes'] },
+  { id: 'fruits_legumes', name: 'Fruits & Légumes', short: 'Fruits & Lég.', icon: '🍎', color: '#16a34a', type: 'aisle', related: ['frais', 'boulangerie'] },
+  { id: 'liquide', name: 'Liquide', short: 'Liquide', icon: '🥤', color: '#2563eb', type: 'aisle', related: ['alcool', 'epicerie', 'reserve'] },
+  { id: 'alcool', name: 'Alcool', short: 'Alcool', icon: '🍷', color: '#7c3aed', type: 'aisle', related: ['liquide', 'epicerie'] },
+  { id: 'hygiene', name: 'Hygiène & Beauté', short: 'Hygiène', icon: '🧴', color: '#ec4899', type: 'aisle', related: ['bazar', 'epicerie'] },
+  { id: 'bazar', name: 'Bazar', short: 'Bazar', icon: '🧺', color: '#d97706', type: 'aisle', related: ['hygiene', 'epicerie'] },
+  { id: 'boucherie', name: 'Boucherie', short: 'Boucherie', icon: '🥩', color: '#dc2626', type: 'trad', related: ['charcuterie', 'poissonnerie'] },
+  { id: 'fromagerie', name: 'Fromagerie', short: 'Fromagerie', icon: '🧀', color: '#ca8a04', type: 'trad', related: ['frais', 'charcuterie'] },
+  { id: 'poissonnerie', name: 'Poissonnerie', short: 'Poissonnerie', icon: '🐟', color: '#0891b2', type: 'trad', related: ['boucherie', 'frais'] },
+  { id: 'charcuterie', name: 'Charcuterie', short: 'Charcuterie', icon: '🍖', color: '#b91c1c', type: 'trad', related: ['boucherie', 'fromagerie'] },
+  { id: 'boulangerie', name: 'Boulangerie', short: 'Boulangerie', icon: '🥖', color: '#b45309', type: 'trad', related: ['fruits_legumes', 'epicerie'] },
+  { id: 'caisses', name: 'Caisses', short: 'Caisses', icon: '🛒', color: '#0ea5e9', type: 'service', related: ['drive', 'direction'] },
+  { id: 'drive', name: 'Drive', short: 'Drive', icon: '🚚', color: '#059669', type: 'service', related: ['reserve', 'caisses'] },
+  { id: 'reserve', name: 'Réserve', short: 'Réserve', icon: '📦', color: '#64748b', type: 'service', related: ['drive', 'liquide'] }
+];
+  const DEFAULT_EMPLOYEES = [
+  {
+    id: 'romain_boulangerie', name: 'Romain', specialty: 'boulangerie', rarity: 'RARE', unlockLevel: 1, starterOwned: true,
+    img: 'assets/employees/romain_boulangerie_portrait.webp', avatarColors: ['#92400e', '#fef3c7'],
+    basePower: 1250, powerPerStar: 350, fragReq: 5,
+    stats: { vitesse: 32, qualite: 35, endurance: 200, efficacite: 12, satisfaction: 12, moral: 75 },
+    statGrowth: { vitesse: 8, qualite: 9, endurance: 50, efficacite: 3, satisfaction: 3, moral: 18 },
+    bonusSales: 0.035, bonusSalesGrowth: 0.01, bonusMargin: 0.035, bonusMarginGrowth: 0.01,
+    skill: { name: 'Cuisson Artisanale', icon: '🥖', desc: 'Le pétrissage traditionnel et la cuisson parfaite augmentent les Ventes Boulangerie et limitent les pertes.', tiers: [75, 105, 135, 165, 195] }
+  },
+  {
+    id: 'elyes_frais', name: 'Elyes', specialty: 'frais', rarity: 'RARE', unlockLevel: 1, starterOwned: true,
+    img: 'assets/employees/elyes_frais_portrait.webp', avatarColors: ['#0284c7', '#e0f2fe'],
+    basePower: 1250, powerPerStar: 350, fragReq: 5,
+    stats: { vitesse: 32, qualite: 35, endurance: 200, efficacite: 12, satisfaction: 12, moral: 75 },
+    statGrowth: { vitesse: 8, qualite: 9, endurance: 50, efficacite: 3, satisfaction: 3, moral: 18 },
+    bonusSales: 0.035, bonusSalesGrowth: 0.01, bonusMargin: 0.035, bonusMarginGrowth: 0.01,
+    skill: { name: 'Approvisionnement Frais', icon: '❄️', desc: 'Le réassort rapide et le facing soigné augmentent les Ventes Frais et limitent les ruptures.', tiers: [75, 105, 135, 165, 195] }
+  },
+  {
+    id: 'renaud_fl', name: 'Renaud', specialty: 'fruits_legumes', rarity: 'RARE', unlockLevel: 1, starterOwned: true,
+    img: 'assets/employees/renaud_fl_portrait.webp', avatarColors: ['#16a34a', '#dcfce7'],
+    basePower: 970, powerPerStar: 315, fragReq: 5,
+    stats: { vitesse: 29, qualite: 33, endurance: 180, efficacite: 11, satisfaction: 14, moral: 70 },
+    statGrowth: { vitesse: 7, qualite: 8, endurance: 45, efficacite: 3, satisfaction: 4, moral: 18 },
+    bonusSales: 0.03, bonusSalesGrowth: 0.0085, bonusMargin: 0.03, bonusMarginGrowth: 0.0085,
+    skill: { name: 'Fraîcheur Locale', icon: '🍎', desc: 'Une sélection rigoureuse augmente les Ventes Fruits & Légumes et réduit les pertes.', tiers: [75, 105, 135, 165, 195] }
+  },
+  {
+    id: 'pierre_boucherie', name: 'Pierre', specialty: 'boucherie', rarity: 'RARE', unlockLevel: 2, starterOwned: false,
+    img: 'assets/employees/pierre_boucherie_portrait.webp', avatarColors: ['#dc2626', '#fee2e2'],
+    basePower: 980, powerPerStar: 320, fragReq: 5,
+    stats: { vitesse: 28, qualite: 30, endurance: 180, efficacite: 10, satisfaction: 12, moral: 65 },
+    statGrowth: { vitesse: 7, qualite: 8, endurance: 45, efficacite: 3, satisfaction: 3, moral: 16 },
+    bonusSales: 0.03, bonusSalesGrowth: 0.0085, bonusMargin: 0.03, bonusMarginGrowth: 0.0085,
+    skill: { name: 'Découpe Précise', icon: '🥩', desc: 'Une découpe soignée augmente les Ventes Boucherie et réduit les pertes.', tiers: [75, 105, 135, 165, 195] }
+  },
+  {
+    id: 'altin_liquide', name: 'Altin', specialty: 'liquide', rarity: 'RARE', unlockLevel: 2, starterOwned: false,
+    img: 'assets/employees/altin_liquide_portrait.webp', avatarColors: ['#2563eb', '#dbeafe'],
+    basePower: 970, powerPerStar: 315, fragReq: 5,
+    stats: { vitesse: 30, qualite: 28, endurance: 190, efficacite: 11, satisfaction: 11, moral: 64 },
+    statGrowth: { vitesse: 8, qualite: 7, endurance: 48, efficacite: 3, satisfaction: 3, moral: 16 },
+    bonusSales: 0.03, bonusSalesGrowth: 0.0085, bonusMargin: 0.03, bonusMarginGrowth: 0.0085,
+    skill: { name: 'Gestion Boissons', icon: '🥤', desc: 'Un réassort rapide augmente les Ventes Liquide et réduit les ruptures.', tiers: [75, 105, 135, 165, 195] }
+  },
+  {
+    id: 'nathalie_fromagerie', name: 'Nathalie (From.)', specialty: 'fromagerie', rarity: 'RARE', unlockLevel: 2, starterOwned: false,
+    img: 'assets/employees/nathalie_fromagerie_portrait.webp', avatarColors: ['#ca8a04', '#fef9c3'],
+    basePower: 960, powerPerStar: 310, fragReq: 5,
+    stats: { vitesse: 28, qualite: 32, endurance: 175, efficacite: 10, satisfaction: 13, moral: 68 },
+    statGrowth: { vitesse: 7, qualite: 8, endurance: 44, efficacite: 3, satisfaction: 3, moral: 17 },
+    bonusSales: 0.03, bonusSalesGrowth: 0.0085, bonusMargin: 0.03, bonusMarginGrowth: 0.0085,
+    skill: { name: 'Affinage Parfait', icon: '🧀', desc: 'Un affinage maîtrisé augmente les Ventes Fromagerie et réduit les pertes.', tiers: [75, 105, 135, 165, 195] }
+  },
+  {
+    id: 'muriel_boulangerie', name: 'Muriel', specialty: 'boulangerie', rarity: 'RARE', unlockLevel: 3, starterOwned: false,
+    img: 'assets/employees/muriel_boulangerie_portrait.webp', avatarColors: ['#b45309', '#ffedd5'],
+    basePower: 1250, powerPerStar: 350, fragReq: 5,
+    stats: { vitesse: 32, qualite: 35, endurance: 200, efficacite: 12, satisfaction: 12, moral: 75 },
+    statGrowth: { vitesse: 8, qualite: 9, endurance: 50, efficacite: 3, satisfaction: 3, moral: 18 },
+    bonusSales: 0.035, bonusSalesGrowth: 0.01, bonusMargin: 0.035, bonusMarginGrowth: 0.01,
+    skill: { name: 'Cuisson Dorée', icon: '🥐', desc: 'La cuisson maîtrisée et le pétrissage soigné augmentent les Ventes Boulangerie et réduisent les invendus.', tiers: [75, 105, 135, 165, 195] }
+  },
+  {
+    id: 'sylvie_epicerie', name: 'Sylvie (Épic.)', specialty: 'epicerie', rarity: 'EPIQUE', unlockLevel: 5, starterOwned: false,
+    img: 'assets/employees/sylvie_epicerie_portrait.webp', avatarColors: ['#ea580c', '#ffedd5'],
+    basePower: 1480, powerPerStar: 480, fragReq: 5,
+    stats: { vitesse: 40, qualite: 42, endurance: 250, efficacite: 15, satisfaction: 16, moral: 90 },
+    statGrowth: { vitesse: 10, qualite: 11, endurance: 60, efficacite: 4, satisfaction: 4, moral: 22 },
+    bonusSales: 0.045, bonusSalesGrowth: 0.0125, bonusMargin: 0.045, bonusMarginGrowth: 0.0125,
+    skill: { name: 'Mise en Rayon Parfaite', icon: '🥫', desc: 'Le facing et le réassort rapide augmentent les Ventes Épicerie et réduisent les ruptures.', tiers: [100, 140, 180, 220, 260] }
+  },
+  {
+    id: 'sylvie_fl', name: 'Sylvie (F&L)', specialty: 'fruits_legumes', rarity: 'EPIQUE', unlockLevel: 5, starterOwned: false,
+    img: 'assets/employees/sylvie_fl_portrait.webp', avatarColors: ['#15803d', '#dcfce7'],
+    basePower: 1480, powerPerStar: 480, fragReq: 5,
+    stats: { vitesse: 40, qualite: 42, endurance: 250, efficacite: 15, satisfaction: 16, moral: 90 },
+    statGrowth: { vitesse: 10, qualite: 11, endurance: 60, efficacite: 4, satisfaction: 4, moral: 22 },
+    bonusSales: 0.045, bonusSalesGrowth: 0.0125, bonusMargin: 0.045, bonusMarginGrowth: 0.0125,
+    skill: { name: 'Fraîcheur du Terroir', icon: '🥬', desc: 'Le tri rigoureux et la mise en valeur des étals augmentent les Ventes Fruits et Légumes et réduisent les pertes.', tiers: [100, 140, 180, 220, 260] }
+  },
+  {
+    id: 'enzo_boucherie', name: 'Enzo', specialty: 'boucherie', rarity: 'EPIQUE', unlockLevel: 5, starterOwned: false,
+    img: 'assets/employees/enzo_boucherie_portrait.webp', avatarColors: ['#991b1b', '#fecaca'],
+    basePower: 1480, powerPerStar: 480, fragReq: 5,
+    stats: { vitesse: 40, qualite: 42, endurance: 250, efficacite: 15, satisfaction: 16, moral: 90 },
+    statGrowth: { vitesse: 10, qualite: 11, endurance: 60, efficacite: 4, satisfaction: 4, moral: 22 },
+    bonusSales: 0.045, bonusSalesGrowth: 0.0125, bonusMargin: 0.045, bonusMarginGrowth: 0.0125,
+    skill: { name: 'Préparation Boucherie', icon: '🔪', desc: 'La découpe et préparation soignée augmentent les Ventes Boucherie et réduisent les pertes.', tiers: [100, 140, 180, 220, 260] }
+  },
+  {
+    id: 'jeremi_frais', name: 'Jérémi', specialty: 'frais', rarity: 'EPIQUE', unlockLevel: 6, starterOwned: false,
+    img: 'assets/employees/jeremi_frais_portrait.webp', avatarColors: ['#0369a1', '#bae6fd'],
+    basePower: 1480, powerPerStar: 480, fragReq: 5,
+    stats: { vitesse: 40, qualite: 42, endurance: 250, efficacite: 15, satisfaction: 16, moral: 90 },
+    statGrowth: { vitesse: 10, qualite: 11, endurance: 60, efficacite: 4, satisfaction: 4, moral: 22 },
+    bonusSales: 0.045, bonusSalesGrowth: 0.0125, bonusMargin: 0.045, bonusMarginGrowth: 0.0125,
+    skill: { name: 'Chaîne du Froid', icon: '🧊', desc: 'La gestion rigoureuse et le contrôle des températures augmentent les Ventes Frais et préservent la fraîcheur.', tiers: [100, 140, 180, 220, 260] }
+  },
+  {
+    id: 'pierre_hygiene', name: 'Pierre (Hyg.)', specialty: 'hygiene', rarity: 'EPIQUE', unlockLevel: 6, starterOwned: false,
+    img: 'assets/employees/pierre_hygiene_portrait.webp', avatarColors: ['#db2777', '#fce7f3'],
+    basePower: 1520, powerPerStar: 480, fragReq: 10,
+    stats: { vitesse: 42, qualite: 44, endurance: 260, efficacite: 16, satisfaction: 18, moral: 92 },
+    statGrowth: { vitesse: 10, qualite: 11, endurance: 62, efficacite: 4, satisfaction: 5, moral: 23 },
+    bonusSales: 0.05, bonusSalesGrowth: 0.015, bonusMargin: 0.045, bonusMarginGrowth: 0.0125,
+    skill: { name: 'Éclat & Fraîcheur', icon: '🧴', desc: 'Une mise en valeur soignée augmente les Ventes Hygiène & Beauté et réduit les pertes.', tiers: [100, 140, 180, 220, 260] }
+  },
+  {
+    id: 'nathalie_bazar', name: 'Nathalie (Baz.)', specialty: 'bazar', rarity: 'EPIQUE', unlockLevel: 6, starterOwned: false,
+    img: 'assets/employees/nathalie_bazar_portrait.webp', avatarColors: ['#d97706', '#fef3c7'],
+    basePower: 1480, powerPerStar: 480, fragReq: 5,
+    stats: { vitesse: 40, qualite: 42, endurance: 250, efficacite: 15, satisfaction: 16, moral: 90 },
+    statGrowth: { vitesse: 10, qualite: 11, endurance: 60, efficacite: 4, satisfaction: 4, moral: 22 },
+    bonusSales: 0.045, bonusSalesGrowth: 0.0125, bonusMargin: 0.045, bonusMarginGrowth: 0.0125,
+    skill: { name: 'Rayonnement Bazar', icon: '🧺', desc: 'L\'agencement attrayant et la mise en valeur des articles augmentent les Ventes Bazar et réduisent les ruptures.', tiers: [100, 140, 180, 220, 260] }
+  },
+  {
+    id: 'manon_bazar', name: 'Manon', specialty: 'bazar', rarity: 'EPIQUE', unlockLevel: 7, starterOwned: false,
+    img: 'assets/employees/manon_bazar_portrait.webp', avatarColors: ['#f59e0b', '#fef3c7'],
+    basePower: 1480, powerPerStar: 480, fragReq: 5,
+    stats: { vitesse: 42, qualite: 44, endurance: 255, efficacite: 16, satisfaction: 17, moral: 92 },
+    statGrowth: { vitesse: 10, qualite: 11, endurance: 60, efficacite: 4, satisfaction: 4, moral: 22 },
+    bonusSales: 0.055, bonusSalesGrowth: 0.015, bonusMargin: 0.045, bonusMarginGrowth: 0.0125,
+    skill: { name: 'Mise en Valeur Bazar', icon: '✨', desc: 'L\'agencement créatif et les rayons thématiques augmentent les Ventes Bazar et boostent l\'attractivité.', tiers: [100, 140, 180, 220, 260] }
+  },
+  {
+    id: 'roco', name: 'Roco', specialty: 'direction', rarity: 'EPIQUE', unlockLevel: 8, starterOwned: true,
+    img: 'assets/employees/roco_portrait.webp', avatarColors: ['#6d28d9', '#ede9fe'],
+    basePower: 1580, powerPerStar: 500, fragReq: 5,
+    stats: { vitesse: 48, qualite: 46, endurance: 280, efficacite: 22, satisfaction: 22, moral: 98 },
+    statGrowth: { vitesse: 12, qualite: 11, endurance: 68, efficacite: 5, satisfaction: 5, moral: 24 },
+    bonusSales: 0.06, bonusSalesGrowth: 0.015, bonusMargin: 0.045, bonusMarginGrowth: 0.012,
+    skill: { name: 'Management Stratégique', icon: '📋', desc: 'Optimise l\'organisation globale du magasin, augmentant les Ventes et boostant la motivation de l\'équipe.', tiers: [100, 140, 180, 220, 260] }
+  },
+  {
+    id: 'isabelle_epicerie', name: 'Isabelle', specialty: 'epicerie', rarity: 'LEGENDAIRE', unlockLevel: 9, starterOwned: true,
+    img: 'assets/employees/isabelle_epicerie_portrait.webp', avatarColors: ['#d97706', '#fef3c7'],
+    basePower: 2520, powerPerStar: 680, fragReq: 10,
+    stats: { vitesse: 70, qualite: 70, endurance: 420, efficacite: 26, satisfaction: 32, moral: 160 },
+    statGrowth: { vitesse: 16, qualite: 16, endurance: 100, efficacite: 7, satisfaction: 8, moral: 40 },
+    bonusSales: 0.075, bonusSalesGrowth: 0.02, bonusMargin: 0.10, bonusMarginGrowth: 0.02,
+    skill: { name: 'Maîtrise des Rayons', icon: '🌟', desc: 'La maîtrise du réassort augmente la vitesse de réassort et réduit les ruptures de stock dans le rayon Épicerie.', tiers: [15, 20, 25, 30, 35] }
+  },
+  {
+    id: 'christophe_boucherie', name: 'Christophe', specialty: 'boucherie', rarity: 'LEGENDAIRE', unlockLevel: 10, starterOwned: true,
+    img: 'assets/employees/christophe_boucherie_portrait.webp', avatarColors: ['#b91c1c', '#fee2e2'],
+    basePower: 2450, powerPerStar: 750, fragReq: 5,
+    stats: { vitesse: 65, qualite: 68, endurance: 400, efficacite: 25, satisfaction: 28, moral: 150 },
+    statGrowth: { vitesse: 15, qualite: 16, endurance: 95, efficacite: 6, satisfaction: 7, moral: 35 },
+    bonusSales: 0.075, bonusSalesGrowth: 0.02, bonusMargin: 0.075, bonusMarginGrowth: 0.02,
+    skill: { name: 'Maîtrise Boucherie', icon: '🥩', desc: 'La découpe légendaire augmente les Ventes Boucherie et réduit les pertes.', tiers: [150, 200, 250, 300, 350] }
+  },
+  {
+    id: 'matthieu_epicerie', name: 'Matthieu', specialty: 'epicerie', rarity: 'LEGENDAIRE', unlockLevel: 11, starterOwned: false,
+    img: 'assets/employees/matthieu_epicerie_portrait.webp', avatarColors: ['#c2410c', '#ffedd5'],
+    basePower: 2650, powerPerStar: 850, fragReq: 5,
+    stats: { vitesse: 75, qualite: 72, endurance: 430, efficacite: 27, satisfaction: 32, moral: 165 },
+    statGrowth: { vitesse: 18, qualite: 18, endurance: 105, efficacite: 7, satisfaction: 8, moral: 42 },
+    bonusSales: 0.075, bonusSalesGrowth: 0.02, bonusMargin: 0.075, bonusMarginGrowth: 0.02,
+    skill: { name: 'Mise en Rayon Légendaire', icon: '🏆', desc: 'L\'approvisionnement et la mise en rayon soignée augmentent les Ventes Épicerie et optimisent les stocks.', tiers: [150, 200, 250, 300, 350] }
+  },
+  {
+    id: 'aurore_fl', name: 'Aurore', specialty: 'fruits_legumes', rarity: 'LEGENDAIRE', unlockLevel: 12, starterOwned: false,
+    img: 'assets/employees/aurore_fl_portrait.webp', avatarColors: ['#15803d', '#dcfce7'],
+    basePower: 2680, powerPerStar: 860, fragReq: 5,
+    stats: { vitesse: 74, qualite: 78, endurance: 440, efficacite: 28, satisfaction: 34, moral: 168 },
+    statGrowth: { vitesse: 18, qualite: 20, endurance: 110, efficacite: 7, satisfaction: 9, moral: 42 },
+    bonusSales: 0.075, bonusSalesGrowth: 0.02, bonusMargin: 0.075, bonusMarginGrowth: 0.02,
+    skill: { name: 'Fraîcheur Légendaire', icon: '🌿', desc: 'La sélection et la mise en valeur des produits frais augmentent les Ventes Fruits & Légumes et réduisent les pertes.', tiers: [150, 200, 250, 300, 350] }
+  },
+  {
+    id: 'kevin_liquide', name: 'Kevin', specialty: 'liquide', rarity: 'LEGENDAIRE', unlockLevel: 13, starterOwned: false,
+    img: 'assets/employees/kevin_liquide_portrait.webp', avatarColors: ['#1d4ed8', '#dbeafe'],
+    basePower: 2720, powerPerStar: 880, fragReq: 5,
+    stats: { vitesse: 76, qualite: 74, endurance: 450, efficacite: 28, satisfaction: 32, moral: 170 },
+    statGrowth: { vitesse: 19, qualite: 18, endurance: 110, efficacite: 7, satisfaction: 8, moral: 42 },
+    bonusSales: 0.075, bonusSalesGrowth: 0.02, bonusMargin: 0.075, bonusMarginGrowth: 0.02,
+    skill: { name: 'Gestion Liquide Légendaire', icon: '🍺', desc: 'L\'approvisionnement rapide et la mise en avant des boissons augmentent les Ventes Liquide et optimisent les stocks.', tiers: [150, 200, 250, 300, 350] }
+  },
+  {
+    id: 'm_ricateau', name: 'M. Ricateau', specialty: 'direction', rarity: 'LEGENDAIRE', unlockLevel: 15, starterOwned: true,
+    img: 'assets/employees/m_ricateau_portrait.webp', avatarColors: ['#b45309', '#fef08a'],
+    basePower: 1950, powerPerStar: 550, fragReq: 5,
+    stats: { vitesse: 50, qualite: 52, endurance: 300, efficacite: 20, satisfaction: 20, moral: 100 },
+    statGrowth: { vitesse: 12, qualite: 12, endurance: 75, efficacite: 5, satisfaction: 5, moral: 25 },
+    bonusSales: 0.06, bonusSalesGrowth: 0.015, bonusMargin: 0.06, bonusMarginGrowth: 0.015,
+    skill: { name: 'Direction Générale', icon: '👑', desc: 'Le leadership stratégique du propriétaire augmente le Chiffre d\'Affaires Global et réduit les coûts d\'exploitation.', tiers: [120, 160, 200, 240, 280] }
+  }
+];
+
+  const RARITY_META = {
+    COMMUN:     { label: 'COMMUN',     color: '#64748b', bg: '#334155', basePower: 750,  powerPerStar: 220, fragReq: 5,  v: 24, q: 24, e: 150, ef: 8,  s: 9,  m: 58, bs: 0.02,  bm: 0.02,  tiers: [55, 80, 105, 130, 155] },
+    RARE:       { label: 'RARE',       color: '#38bdf8', bg: '#0369a1', basePower: 980,  powerPerStar: 320, fragReq: 5,  v: 30, q: 32, e: 190, ef: 11, s: 12, m: 70, bs: 0.032, bm: 0.032, tiers: [75, 105, 135, 165, 195] },
+    EPIQUE:     { label: 'ÉPIQUE',     color: '#c084fc', bg: '#6b21a8', basePower: 1480, powerPerStar: 430, fragReq: 5,  v: 40, q: 42, e: 245, ef: 15, s: 16, m: 85, bs: 0.045, bm: 0.045, tiers: [95, 130, 165, 200, 235] },
+    LEGENDAIRE: { label: 'LÉGENDAIRE', color: '#fbbf24', bg: '#b45309', basePower: 1950, powerPerStar: 550, fragReq: 10, v: 50, q: 52, e: 300, ef: 20, s: 20, m: 100,bs: 0.06,  bm: 0.06,  tiers: [120, 160, 200, 240, 280] }
+  };
+
+  let employees = loadSaved();
+  let selectedId = employees[0] ? employees[0].id : null;
+  let history = [];
+  let redoStack = [];
+  const customImageUrls = {}; // filename -> objectURL (loaded from folder picker or manual upload)
+
+  function clone(x) { return JSON.parse(JSON.stringify(x)); }
+  function loadSaved() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr) && arr.length > 0) return arr;
+      }
+    } catch (e) {}
+    return clone(DEFAULT_EMPLOYEES);
+  }
+  function saveLocal() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(employees)); } catch (e) {}
+  }
+  function pushHistory() {
+    history.push(clone(employees));
+    if (history.length > 40) history.shift();
+    redoStack = [];
+    saveLocal();
+  }
+  function undo() {
+    if (!history.length) return;
+    redoStack.push(clone(employees));
+    employees = history.pop();
+    if (!employees.find(e => e.id === selectedId)) selectedId = employees[0]?.id || null;
+    saveLocal(); renderAll(); toast('↩️ Annulé');
+  }
+  function redo() {
+    if (!redoStack.length) return;
+    history.push(clone(employees));
+    employees = redoStack.pop();
+    if (!employees.find(e => e.id === selectedId)) selectedId = employees[0]?.id || null;
+    saveLocal(); renderAll(); toast('↪️ Rétabli');
+  }
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._tm);
+    t._tm = setTimeout(() => t.classList.remove('show'), 2300);
+  }
+
+  function getImgSrc(empId, suffix) {
+    const fname = `${empId}_${suffix}.webp`;
+    if (customImageUrls[fname]) return customImageUrls[fname];
+    const fnamePng = `${empId}_${suffix}.png`;
+    if (customImageUrls[fnamePng]) return customImageUrls[fnamePng];
+    return `assets/employees/${fname}`;
+  }
+
+  function getDept(id) {
+    return DEPARTMENTS.find(d => d.id === id) || { id, name: id, short: id, icon: '📦', color: '#64748b' };
+  }
+
+  // Populate dept filter
+  const filterDeptEl = document.getElementById('filterDept');
+  DEPARTMENTS.forEach(d => {
+    const opt = document.createElement('option');
+    opt.value = d.id;
+    opt.textContent = `${d.icon} ${d.short}`;
+    filterDeptEl.appendChild(opt);
+  });
+
+  function renderList() {
+    const listEl = document.getElementById('empList');
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    const rF = document.getElementById('filterRarity').value;
+    const dF = document.getElementById('filterDept').value;
+
+    document.getElementById('cntTotal').textContent = employees.length;
+    document.getElementById('cntStarter').textContent = employees.filter(e => e.starterOwned).length;
+    document.getElementById('cntImgs').textContent = Object.keys(customImageUrls).length;
+
+    const filtered = employees.filter(e => {
+      if (rF !== 'all' && e.rarity !== rF) return false;
+      if (dF !== 'all' && e.specialty !== dF) return false;
+      if (q && !(e.name.toLowerCase().includes(q) || e.id.toLowerCase().includes(q) || (e.skill?.name || '').toLowerCase().includes(q))) return false;
+      return true;
+    });
+
+    listEl.innerHTML = '';
+    filtered.forEach(e => {
+      const rm = RARITY_META[e.rarity] || RARITY_META.RARE;
+      const dp = getDept(e.specialty);
+      const row = document.createElement('div');
+      row.className = 'emp-row' + (e.id === selectedId ? ' active' : '');
+      row.innerHTML = `
+        <div class="emp-thumb" style="background:linear-gradient(180deg, ${e.avatarColors?.[0] || '#1e293b'}, ${e.avatarColors?.[1] || '#0f172a'})">
+          <img src="${getImgSrc(e.id, 'portrait')}" onerror="this.style.display='none';this.parentElement.innerHTML='${dp.icon}'">
+        </div>
+        <div class="emp-row-info">
+          <div class="emp-row-name">
+            <span>${e.name}</span>
+            <span class="rar-dot" style="background:${rm.bg};border:1px solid ${rm.color}">${rm.label}</span>
+            ${e.starterOwned ? '<span class="starter-tag">DÉPART</span>' : ''}
+          </div>
+          <div class="emp-row-sub">${dp.icon} ${dp.short} • Niv.${e.unlockLevel} • ✊ ${e.basePower}</div>
+        </div>
+      `;
+      row.onclick = () => { selectedId = e.id; renderList(); renderEditor(); };
+      listEl.appendChild(row);
+    });
+  }
+
+  function renderEditor() {
+    const main = document.getElementById('editorMain');
+    const emp = employees.find(e => e.id === selectedId);
+    if (!emp) {
+      main.innerHTML = `<div style="text-align:center;padding:60px 20px;color:var(--muted);">Sélectionne un employé à gauche ou clique sur <b>➕ Nouvel Employé</b>.</div>`;
+      return;
+    }
+    const rm = RARITY_META[emp.rarity] || RARITY_META.RARE;
+    const dp = getDept(emp.specialty);
+    const c0 = emp.avatarColors?.[0] || '#1d4ed8';
+    const c1 = emp.avatarColors?.[1] || '#dbeafe';
+    const tiers = emp.skill?.tiers || [75, 105, 135, 165, 195];
+
+    main.innerHTML = `
+      <div class="warn-banner">
+        <span>💡 Pour voir les portraits & sprites 3D, place ce fichier dans <b>www/</b> ou clique sur <b>📁 Dossier Employés</b> en haut et choisis <code>www/assets/employees/</code>.</span>
+        <span style="font-weight:900;white-space:nowrap;">ID : <code>${emp.id}</code></span>
+      </div>
+
+      <div class="hero-header">
+        <div class="preview-card" style="background:radial-gradient(circle at 50% 35%, ${c1}, ${c0});">
+          <span class="preview-badge" style="background:${rm.bg};border-color:${rm.color};">${rm.label}</span>
+          <div class="preview-img-wrap">
+            <img id="prevPortrait" src="${getImgSrc(emp.id, 'portrait')}" onerror="this.style.opacity='0.25'">
+          </div>
+          <div class="sprites-mini">
+            <div class="sprite-slot">
+              <img id="prevFront" src="${getImgSrc(emp.id, 'front')}" onerror="this.style.opacity='0.2'">
+              <span>Avant 3D</span>
+            </div>
+            <div class="sprite-slot">
+              <img id="prevBack" src="${getImgSrc(emp.id, 'back')}" onerror="this.style.opacity='0.2'">
+              <span>Arrière 3D</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div class="grid-2">
+            <div class="field"><label>Prénom / Nom affiché</label><input type="text" id="fName" value="${emp.name.replace(/"/g,'&quot;')}"></div>
+            <div class="field"><label>Identifiant unique (ID fichier)</label><input type="text" id="fId" value="${emp.id}"></div>
+          </div>
+          <div class="grid-3">
+            <div class="field"><label>Spécialité (Rayon)</label>
+              <select id="fSpec">
+                ${DEPARTMENTS.map(d => `<option value="${d.id}" ${d.id === emp.specialty ? 'selected' : ''}>${d.icon} ${d.name}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field"><label>Rareté</label>
+              <select id="fRarity">
+                ${Object.keys(RARITY_META).map(r => `<option value="${r}" ${r === emp.rarity ? 'selected' : ''}>${RARITY_META[r].label}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field"><label>Niveau de déblocage</label><input type="number" min="1" max="50" id="fUnlock" value="${emp.unlockLevel}"></div>
+          </div>
+          <div class="grid-3">
+            <div class="field"><label>Statut départ</label>
+              <label class="check-pill"><input type="checkbox" id="fStarter" ${emp.starterOwned ? 'checked' : ''}> Embauché dès le départ</label>
+            </div>
+            <div class="field"><label>Couleur Avatar 1</label><input type="color" id="fCol0" value="${c0}"></div>
+            <div class="field"><label>Couleur Avatar 2</label><input type="color" id="fCol1" value="${c1}"></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:2px;">
+            <label class="btn small">🖼️ Tester Portrait <input type="file" accept="image/*" id="upPortrait" hidden></label>
+            <label class="btn small">🧍 Tester Avant 3D <input type="file" accept="image/*" id="upFront" hidden></label>
+            <label class="btn small">🔄 Tester Arrière 3D <input type="file" accept="image/*" id="upBack" hidden></label>
+            <span style="font-size:11px;color:var(--muted);">Fichiers attendus : <code>${emp.id}_portrait.webp</code>, <code>_front.webp</code>, <code>_back.webp</code></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- PUISSANCE & BONUS -->
+      <div class="section-card">
+        <div class="section-head">
+          <span>✊ Puissance, Fragments & Bonus Économiques</span>
+          <button class="btn small gold" id="btnAutoBalance">⚡ Auto-équilibrer selon rareté (${rm.label})</button>
+        </div>
+        <div class="grid-3" style="margin-bottom:10px;">
+          <div class="field"><label>Puissance de base</label><input type="number" id="fPower" value="${emp.basePower}"></div>
+          <div class="field"><label>Puissance / Étoile</label><input type="number" id="fPowerStar" value="${emp.powerPerStar}"></div>
+          <div class="field"><label>Fragments requis</label><input type="number" id="fFrag" value="${emp.fragReq}"></div>
+        </div>
+        <div class="grid-4">
+          <div class="field"><label>Bonus Ventes (ex: 0.035 = 3.5%)</label><input type="number" step="0.001" id="fBSales" value="${emp.bonusSales}"></div>
+          <div class="field"><label>Croiss. Ventes / Étoile</label><input type="number" step="0.0005" id="fBSalesG" value="${emp.bonusSalesGrowth}"></div>
+          <div class="field"><label>Bonus Marge (ex: 0.035)</label><input type="number" step="0.001" id="fBMargin" value="${emp.bonusMargin}"></div>
+          <div class="field"><label>Croiss. Marge / Étoile</label><input type="number" step="0.0005" id="fBMarginG" value="${emp.bonusMarginGrowth}"></div>
+        </div>
+      </div>
+
+      <!-- STATS DE BASE -->
+      <div class="section-card">
+        <div class="section-head"><span>📊 Statistiques de base (Niveau 1)</span></div>
+        <div class="grid-6">
+          <div class="field"><label>⚡ Vitesse</label><input type="number" id="st_vitesse" value="${emp.stats.vitesse}"></div>
+          <div class="field"><label>✨ Qualité</label><input type="number" id="st_qualite" value="${emp.stats.qualite}"></div>
+          <div class="field"><label>🔋 Endurance</label><input type="number" id="st_endurance" value="${emp.stats.endurance}"></div>
+          <div class="field"><label>🎯 Efficacité</label><input type="number" id="st_efficacite" value="${emp.stats.efficacite}"></div>
+          <div class="field"><label>😊 Satisf.</label><input type="number" id="st_satisfaction" value="${emp.stats.satisfaction}"></div>
+          <div class="field"><label>🔥 Moral</label><input type="number" id="st_moral" value="${emp.stats.moral}"></div>
+        </div>
+      </div>
+
+      <!-- CROISSANCE STATS -->
+      <div class="section-card">
+        <div class="section-head"><span>📈 Croissance par Palier / Étoile</span></div>
+        <div class="grid-6">
+          <div class="field"><label>+ Vitesse</label><input type="number" id="sg_vitesse" value="${emp.statGrowth.vitesse}"></div>
+          <div class="field"><label>+ Qualité</label><input type="number" id="sg_qualite" value="${emp.statGrowth.qualite}"></div>
+          <div class="field"><label>+ Endurance</label><input type="number" id="sg_endurance" value="${emp.statGrowth.endurance}"></div>
+          <div class="field"><label>+ Efficacité</label><input type="number" id="sg_efficacite" value="${emp.statGrowth.efficacite}"></div>
+          <div class="field"><label>+ Satisf.</label><input type="number" id="sg_satisfaction" value="${emp.statGrowth.satisfaction}"></div>
+          <div class="field"><label>+ Moral</label><input type="number" id="sg_moral" value="${emp.statGrowth.moral}"></div>
+        </div>
+      </div>
+
+      <!-- COMPÉTENCE -->
+      <div class="section-card">
+        <div class="section-head"><span>🌟 Compétence Spéciale</span></div>
+        <div class="grid-3" style="margin-bottom:10px;">
+          <div class="field" style="grid-column:span 2;"><label>Nom de la compétence</label><input type="text" id="skName" value="${(emp.skill?.name||'').replace(/"/g,'&quot;')}"></div>
+          <div class="field"><label>Icône (Emoji)</label><input type="text" id="skIcon" value="${emp.skill?.icon || dp.icon}"></div>
+        </div>
+        <div class="field" style="margin-bottom:10px;">
+          <label>Description</label>
+          <textarea id="skDesc">${emp.skill?.desc || ''}</textarea>
+        </div>
+        <div class="grid-5">
+          ${[0,1,2,3,4].map(i => `<div class="field"><label>Palier ${i+1} (%)</label><input type="number" id="skTier_${i}" value="${tiers[i] || 0}"></div>`).join('')}
+        </div>
+      </div>
+    `;
+
+    // Bind events
+    const commit = () => { saveLocal(); renderList(); };
+    main.querySelector('#fName').oninput = e => { emp.name = e.target.value; commit(); };
+    main.querySelector('#fId').onchange = e => {
+      const clean = e.target.value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '_');
+      if (!clean) return;
+      if (employees.some(x => x !== emp && x.id === clean)) {
+        toast('⚠️ Cet ID existe déjà !');
+        e.target.value = emp.id;
+        return;
+      }
+      pushHistory();
+      emp.id = clean;
+      emp.img = `assets/employees/${clean}_portrait.webp`;
+      selectedId = clean;
+      saveLocal(); renderAll();
+    };
+    main.querySelector('#fSpec').onchange = e => { pushHistory(); emp.specialty = e.target.value; renderAll(); };
+    main.querySelector('#fRarity').onchange = e => { pushHistory(); emp.rarity = e.target.value; renderAll(); };
+    main.querySelector('#fUnlock').onchange = e => { pushHistory(); emp.unlockLevel = parseInt(e.target.value, 10) || 1; renderList(); };
+    main.querySelector('#fStarter').onchange = e => { pushHistory(); emp.starterOwned = e.target.checked; renderList(); };
+    main.querySelector('#fCol0').oninput = e => { emp.avatarColors = [e.target.value, emp.avatarColors?.[1] || '#dbeafe']; saveLocal(); renderAll(); };
+    main.querySelector('#fCol1').oninput = e => { emp.avatarColors = [emp.avatarColors?.[0] || '#1d4ed8', e.target.value]; saveLocal(); renderAll(); };
+
+    const bindNum = (sel, obj, key, isFloat) => {
+      main.querySelector(sel).onchange = e => {
+        pushHistory();
+        obj[key] = isFloat ? (parseFloat(e.target.value) || 0) : (parseInt(e.target.value, 10) || 0);
+        renderList();
+      };
+    };
+    bindNum('#fPower', emp, 'basePower');
+    bindNum('#fPowerStar', emp, 'powerPerStar');
+    bindNum('#fFrag', emp, 'fragReq');
+    bindNum('#fBSales', emp, 'bonusSales', true);
+    bindNum('#fBSalesG', emp, 'bonusSalesGrowth', true);
+    bindNum('#fBMargin', emp, 'bonusMargin', true);
+    bindNum('#fBMarginG', emp, 'bonusMarginGrowth', true);
+
+    ['vitesse','qualite','endurance','efficacite','satisfaction','moral'].forEach(k => {
+      bindNum('#st_' + k, emp.stats, k);
+      bindNum('#sg_' + k, emp.statGrowth, k);
+    });
+
+    main.querySelector('#skName').oninput = e => { emp.skill.name = e.target.value; saveLocal(); };
+    main.querySelector('#skIcon').oninput = e => { emp.skill.icon = e.target.value; saveLocal(); };
+    main.querySelector('#skDesc').oninput = e => { emp.skill.desc = e.target.value; saveLocal(); };
+    [0,1,2,3,4].forEach(i => {
+      main.querySelector('#skTier_' + i).onchange = e => {
+        pushHistory();
+        emp.skill.tiers[i] = parseInt(e.target.value, 10) || 0;
+      };
+    });
+
+    main.querySelector('#btnAutoBalance').onclick = () => {
+      pushHistory();
+      const m = RARITY_META[emp.rarity] || RARITY_META.RARE;
+      emp.basePower = m.basePower;
+      emp.powerPerStar = m.powerPerStar;
+      emp.fragReq = m.fragReq;
+      emp.stats = { vitesse: m.v, qualite: m.q, endurance: m.e, efficacite: m.ef, satisfaction: m.s, moral: m.m };
+      emp.statGrowth = {
+        vitesse: Math.round(m.v * 0.25), qualite: Math.round(m.q * 0.25),
+        endurance: Math.round(m.e * 0.25), efficacite: Math.max(2, Math.round(m.ef * 0.25)),
+        satisfaction: Math.max(2, Math.round(m.s * 0.25)), moral: Math.round(m.m * 0.25)
+      };
+      emp.bonusSales = m.bs;
+      emp.bonusSalesGrowth = Math.round(m.bs * 260) / 1000;
+      emp.bonusMargin = m.bm;
+      emp.bonusMarginGrowth = Math.round(m.bm * 260) / 1000;
+      emp.skill.tiers = [...m.tiers];
+      saveLocal(); renderAll();
+      toast(`⚡ Stats équilibrées pour la rareté ${m.label} !`);
+    };
+
+    // Local image preview uploaders
+    [['#upPortrait', 'portrait'], ['#upFront', 'front'], ['#upBack', 'back']].forEach(([sel, suf]) => {
+      main.querySelector(sel).onchange = e => {
+        const f = e.target.files[0];
+        if (!f) return;
+        customImageUrls[`${emp.id}_${suf}.webp`] = URL.createObjectURL(f);
+        renderAll();
+        toast(`🖼️ Aperçu ${suf} chargé pour ${emp.name}`);
+      };
+    });
+  }
+
+  function renderAll() {
+    renderList();
+    renderEditor();
+  }
+
+  // ACTIONS: NEW / DUPLICATE / DELETE
+  document.getElementById('btnNewEmp').onclick = () => {
+    pushHistory();
+    let idx = employees.length + 1;
+    let newId = `employe_${idx}`;
+    while (employees.some(e => e.id === newId)) { idx++; newId = `employe_${idx}`; }
+    const m = RARITY_META.RARE;
+    const emp = {
+      id: newId,
+      name: `Nouvel Employé ${idx}`,
+      specialty: 'epicerie',
+      rarity: 'RARE',
+      unlockLevel: 1,
+      starterOwned: false,
+      img: `assets/employees/${newId}_portrait.webp`,
+      avatarColors: ['#1d4ed8', '#dbeafe'],
+      basePower: m.basePower, powerPerStar: m.powerPerStar, fragReq: m.fragReq,
+      stats: { vitesse: m.v, qualite: m.q, endurance: m.e, efficacite: m.ef, satisfaction: m.s, moral: m.m },
+      statGrowth: { vitesse: 8, qualite: 8, endurance: 48, efficacite: 3, satisfaction: 3, moral: 18 },
+      bonusSales: m.bs, bonusSalesGrowth: 0.0085, bonusMargin: m.bm, bonusMarginGrowth: 0.0085,
+      skill: { name: 'Savoir-Faire Super U', icon: '⭐', desc: 'Augmente les ventes et la qualité du rayon assigné.', tiers: [...m.tiers] }
+    };
+    employees.push(emp);
+    selectedId = emp.id;
+    saveLocal(); renderAll();
+    toast('➕ Nouvel employé créé !');
+  };
+
+  document.getElementById('btnDupEmp').onclick = () => {
+    const cur = employees.find(e => e.id === selectedId);
+    if (!cur) return;
+    pushHistory();
+    const copy = clone(cur);
+    let n = 2;
+    while (employees.some(e => e.id === `${cur.id}_${n}`)) n++;
+    copy.id = `${cur.id}_${n}`;
+    copy.name = `${cur.name} (${n})`;
+    copy.img = `assets/employees/${copy.id}_portrait.webp`;
+    employees.push(copy);
+    selectedId = copy.id;
+    saveLocal(); renderAll();
+    toast('📑 Employé dupliqué');
+  };
+
+  document.getElementById('btnDelEmp').onclick = () => {
+    const cur = employees.find(e => e.id === selectedId);
+    if (!cur) return;
+    if (employees.length <= 1) { toast('⚠️ Il faut garder au moins 1 employé !'); return; }
+    if (!confirm(`Supprimer définitivement ${cur.name} (${cur.id}) ?`)) return;
+    pushHistory();
+    employees = employees.filter(e => e.id !== cur.id);
+    selectedId = employees[0]?.id || null;
+    saveLocal(); renderAll();
+    toast(`🗑️ ${cur.name} supprimé`);
+  };
+
+  document.getElementById('btnUndo').onclick = undo;
+  document.getElementById('btnRedo').onclick = redo;
+  document.getElementById('searchInput').oninput = renderList;
+  document.getElementById('filterRarity').onchange = renderList;
+  document.getElementById('filterDept').onchange = renderList;
+
+  // FOLDER PICKER FOR www/assets/employees
+  document.getElementById('dirEmployees').onchange = e => {
+    const files = Array.from(e.target.files || []);
+    let count = 0;
+    files.forEach(f => {
+      if (!/\.(webp|png|jpg|jpeg)$/i.test(f.name)) return;
+      customImageUrls[f.name] = URL.createObjectURL(f);
+      count++;
+    });
+    renderAll();
+    toast(`📁 ${count} images d'employés chargées !`);
+  };
+
+  // IMPORT employees.js or JSON
+  document.getElementById('fileImport').onchange = e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const txt = ev.target.result;
+        let arr = null;
+        if (txt.trim().startsWith('[')) {
+          arr = JSON.parse(txt);
+        } else {
+          const m = txt.match(/window\.GAME_DATA\.EMPLOYEES\s*=\s*(\[[\s\S]*?\]);/);
+          if (!m) throw new Error('Tableau EMPLOYEES introuvable');
+          arr = Function('"use strict";return (' + m[1] + ')')();
+        }
+        if (!Array.isArray(arr) || arr.length === 0) throw new Error('Liste vide');
+        pushHistory();
+        employees = arr;
+        selectedId = employees[0].id;
+        saveLocal(); renderAll();
+        toast(`📥 ${employees.length} employés importés !`);
+      } catch (err) {
+        toast('⚠️ Erreur import : ' + err.message);
+      }
+    };
+    reader.readAsText(f);
+    e.target.value = '';
+  };
+
+  // BUILD CLEAN employees.js OUTPUT
+  function formatEmployeeObj(e) {
+    const q = s => "'" + String(s ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'";
+    const st = e.stats, sg = e.statGrowth, sk = e.skill;
+    return `  {
+    id: ${q(e.id)}, name: ${q(e.name)}, specialty: ${q(e.specialty)}, rarity: ${q(e.rarity)}, unlockLevel: ${e.unlockLevel}, starterOwned: ${!!e.starterOwned},
+    img: ${q('assets/employees/' + e.id + '_portrait.webp')}, avatarColors: [${q(e.avatarColors?.[0] || '#1d4ed8')}, ${q(e.avatarColors?.[1] || '#dbeafe')}],
+    basePower: ${e.basePower}, powerPerStar: ${e.powerPerStar}, fragReq: ${e.fragReq},
+    stats: { vitesse: ${st.vitesse}, qualite: ${st.qualite}, endurance: ${st.endurance}, efficacite: ${st.efficacite}, satisfaction: ${st.satisfaction}, moral: ${st.moral} },
+    statGrowth: { vitesse: ${sg.vitesse}, qualite: ${sg.qualite}, endurance: ${sg.endurance}, efficacite: ${sg.efficacite}, satisfaction: ${sg.satisfaction}, moral: ${sg.moral} },
+    bonusSales: ${e.bonusSales}, bonusSalesGrowth: ${e.bonusSalesGrowth}, bonusMargin: ${e.bonusMargin}, bonusMarginGrowth: ${e.bonusMarginGrowth},
+    skill: { name: ${q(sk.name)}, icon: ${q(sk.icon)}, desc: ${q(sk.desc)}, tiers: [${(sk.tiers || [75,105,135,165,195]).join(', ')}] }
+  }`;
+  }
+
+  function buildEmployeesJs() {
+    return EMP_HEADER + '\n\nwindow.GAME_DATA.EMPLOYEES = [\n' + employees.map(formatEmployeeObj).join(',\n') + '\n];\n';
+  }
+
+  // EXPORT MODAL
+  const modal = document.getElementById('exportModal');
+  document.getElementById('btnExport').onclick = () => {
+    document.getElementById('exportCode').value = buildEmployeesJs();
+    const spriteLine = '  const EMP_SPRITE_IDS = [' + employees.map(e => `"${e.id}"`).join(', ') + '];';
+    document.getElementById('exportSpriteIds').textContent = spriteLine;
+    modal.classList.add('open');
+  };
+  document.getElementById('btnCloseExport').onclick = () => modal.classList.remove('open');
+  document.getElementById('btnCopyJs').onclick = () => {
+    navigator.clipboard.writeText(document.getElementById('exportCode').value).then(() => toast('📋 employees.js copié !'));
+  };
+  document.getElementById('btnCopySpriteIds').onclick = () => {
+    navigator.clipboard.writeText(document.getElementById('exportSpriteIds').textContent).then(() => toast('📋 EMP_SPRITE_IDS copié !'));
+  };
+  document.getElementById('btnDownloadJs').onclick = () => {
+    const blob = new Blob([buildEmployeesJs()], { type: 'application/javascript' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'employees.js';
+    a.click();
+    toast('💾 employees.js téléchargé !');
+  };
+  document.getElementById('btnDownloadJson').onclick = () => {
+    const blob = new Blob([JSON.stringify(employees, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'employees_backup_v23.json';
+    a.click();
+    toast('📦 Backup JSON téléchargé');
+  };
+
+  document.getElementById('btnReset').onclick = () => {
+    if (!confirm('Revenir aux 21 employés Super U v23 par défaut ?')) return;
+    pushHistory();
+    employees = clone(DEFAULT_EMPLOYEES);
+    selectedId = employees[0].id;
+    saveLocal(); renderAll();
+    toast('♻️ Liste v23 restaurée');
+  };
+
+  window.addEventListener('keydown', e => {
+    if (['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
+    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,929 @@
+/* ==================== FULL-SCREEN RPG EMPLOYEE SHOWCASE (Exact 144544 / 144545 / 144546) ==================== */
+.emp-fullscreen {
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  display: none;
+  flex-direction: column;
+  background:
+    radial-gradient(circle at 50% 37%, rgba(255, 234, 175, 0.85) 0%, rgba(240, 223, 198, 0.95) 42%, rgba(208, 190, 164, 1) 70%),
+    linear-gradient(180deg, #f5e6d3 0%, #e4d2b8 55%, #4a4033 78%, #28231c 100%);
+  color: #382110;
+  overflow: hidden;
+  animation: fadeSlideIn 0.18s ease-out;
+}
+.emp-fullscreen.open { display: flex; }
+
+/* Dark lower wave backdrop matching 144544.jpg */
+.emp-lower-gradient {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 44%;
+  background: linear-gradient(180deg, rgba(64, 54, 42, 0) 0%, rgba(56, 47, 36, 0.72) 28%, rgba(35, 30, 24, 0.96) 72%, #1d1914 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Header bar of Employee full screen */
+.emp-top-bar {
+  position: relative;
+  z-index: 5;
+  padding: calc(14px + var(--safe-top)) 12px 6px 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+/* Ornate golden pointed back ribbon (top-left of 144544.jpg) */
+.emp-back-ribbon {
+  background: linear-gradient(180deg, #c69a55 0%, #8f6327 100%);
+  border: 2px solid #f7de9c;
+  border-left: none;
+  color: #fff8db;
+  padding: 7px 18px 7px 14px;
+  clip-path: polygon(0 0, 78% 0, 100% 50%, 78% 100%, 0 100%);
+  font-size: 18px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 60px;
+}
+.emp-back-ribbon:active { transform: scale(0.95); }
+
+.emp-title-block {
+  flex: 1;
+  text-align: center;
+  padding: 0 6px;
+}
+
+.emp-hero-name {
+  font-size: 20px;
+  font-weight: 900;
+  color: #3a1f0b;
+  letter-spacing: -0.2px;
+  line-height: 1.1;
+  text-shadow: 0 1px 0 rgba(255,255,255,0.65);
+}
+
+.emp-title-ornament {
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.emp-orn-line {
+  height: 1.5px;
+  width: 36px;
+  background: linear-gradient(90deg, transparent, #a67c44, transparent);
+}
+.emp-u-badge {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2.5px solid #0284c7;
+  color: #dc2626;
+  font-size: 13px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+}
+
+/* Book / Roster button top-right of 144544.jpg */
+.emp-book-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #b89e78, #8c7352);
+  border: 2px solid #f2e0be;
+  color: #fff8e7;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  flex-shrink: 0;
+}
+
+/* Rarity ornate jewel crest (top-left below back ribbon) */
+.emp-rarity-crest {
+  position: absolute;
+  top: calc(70px + var(--safe-top));
+  left: 10px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.rarity-gem {
+  width: 66px;
+  height: 66px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rarity-gem-label {
+  position: absolute;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  color: #ffffff;
+  text-shadow: 0 1.5px 3px #3b1402, 0 0 6px #000;
+  text-align: center;
+}
+
+/* Main Hero Stage */
+.emp-stage {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  z-index: 4;
+  min-height: 0;
+}
+
+/* Halo & Portrait layer */
+.emp-visual-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  padding-bottom: 185px;
+  transition: transform 0.25s ease;
+}
+.emp-visual-layer.shift-left {
+  transform: translateX(-23%) scale(0.92);
+  padding-bottom: 205px;
+}
+
+.emp-halo-svg {
+  position: absolute;
+  width: 310px;
+  height: 310px;
+  max-width: 86vw;
+  opacity: 0.95;
+  animation: haloSpin 48s linear infinite;
+}
+@keyframes haloSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+.emp-portrait-wrap {
+  position: relative;
+  width: 270px;
+  height: 345px;
+  max-width: 72vw;
+  max-height: 46vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50% 50% 42% 42% / 44% 44% 38% 38%;
+  overflow: hidden;
+  -webkit-mask-image: radial-gradient(ellipse 68% 72% at 50% 48%, #000 66%, transparent 100%);
+  mask-image: radial-gradient(ellipse 68% 72% at 50% 48%, #000 66%, transparent 100%);
+}
+.emp-portrait-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+}
+
+/* Side < > Arrows (matching 144544.jpg) */
+.emp-nav-arrow {
+  position: absolute;
+  top: 52%;
+  transform: translateY(-50%);
+  z-index: 10;
+  width: 34px;
+  height: 48px;
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-size: 32px;
+  font-weight: 900;
+  text-shadow: 0 2px 6px rgba(40, 20, 5, 0.85), 0 0 2px #3a1f0b;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.emp-nav-arrow.left { left: 4px; }
+.emp-nav-arrow.right { right: 4px; }
+.emp-nav-arrow:active { transform: translateY(-50%) scale(0.88); }
+
+/* Floating 5 skill nodes around character (Compétences tab — 144545.jpg) */
+.emp-skill-nodes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 8;
+}
+
+.skill-node {
+  position: absolute;
+  pointer-events: auto;
+  width: 66px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.skill-node:active { transform: scale(0.93); }
+.skill-node.selected .skill-box {
+  border-color: #ffffff;
+  box-shadow: 0 0 14px rgba(254, 240, 138, 0.95);
+}
+
+.skill-box {
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #5c3c1e, #2b1a0c);
+  border: 2.5px solid #e7c06d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 27px;
+  position: relative;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.45);
+}
+.skill-red-tag {
+  position: absolute;
+  top: -7px;
+  left: -7px;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #dc2626, #991b1b);
+  border: 1.5px solid #fde68a;
+  color: #fff;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.skill-lvl-pill {
+  margin-top: -8px;
+  background: rgba(24, 18, 12, 0.92);
+  border: 1.5px solid #d4a853;
+  border-radius: 10px;
+  padding: 1px 10px;
+  font-size: 10.5px;
+  font-weight: 900;
+  color: #fff8e7;
+  z-index: 2;
+}
+
+/* Right-side Promotion Preview panel (144546.jpg) */
+.promo-side-panel {
+  position: absolute;
+  top: 6%;
+  right: 0;
+  width: 53%;
+  max-height: 52%;
+  overflow-y: auto;
+  background: linear-gradient(90deg, rgba(45, 32, 20, 0.90), rgba(32, 22, 14, 0.94));
+  border-top: 2px solid #d4a853;
+  border-left: 2px solid #d4a853;
+  border-bottom: 2px solid #d4a853;
+  border-radius: 12px 0 0 12px;
+  z-index: 9;
+  color: #fff8eb;
+  box-shadow: -4px 4px 14px rgba(0,0,0,0.45);
+}
+
+.promo-panel-header {
+  background: linear-gradient(90deg, #c99848, #e0b768);
+  color: #3a1f0b;
+  font-size: 12px;
+  font-weight: 900;
+  padding: 5px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.promo-panel-body {
+  padding: 8px 10px;
+  font-size: 11.5px;
+}
+
+.promo-sec-title {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #fde68a;
+  margin: 4px 0 4px;
+}
+
+.promo-stat-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 3px;
+}
+.promo-stat-lbl { font-size: 10.5px; color: #e2d5c1; }
+.promo-stat-val { font-size: 12px; font-weight: 900; color: #ffffff; }
+.promo-stat-plus { font-size: 12px; font-weight: 900; color: #84cc16; }
+
+/* Bottom Interactive Area of Employee Full Screen */
+.emp-bottom-area {
+  position: relative;
+  z-index: 9;
+  padding: 0 14px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Crimson Power Ribbon (2 680) */
+.power-ribbon {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(90deg, #5e191a 0%, #992626 50%, #5e191a 100%);
+  border: 1.8px solid #d4a853;
+  border-radius: 16px;
+  padding: 3px 16px;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 900;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.45);
+  cursor: pointer;
+}
+.power-info-diamond {
+  width: 20px;
+  height: 20px;
+  background: linear-gradient(180deg, #fef08a, #d97706);
+  color: #451a03;
+  font-size: 12px;
+  font-weight: 900;
+  transform: rotate(45deg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px;
+}
+.power-info-diamond span { transform: rotate(-45deg); }
+
+/* 5 Ornate Stars Row + Blue Up Button */
+.stars-row {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.star-icon {
+  font-size: 24px;
+  line-height: 1;
+  color: #3f382f;
+  text-shadow: 0 1px 2px rgba(255,255,255,0.2);
+}
+.star-icon.lit {
+  color: #fbbf24;
+  text-shadow: 0 0 10px rgba(251, 191, 36, 0.9), 0 2px 3px rgba(0,0,0,0.6);
+}
+.blue-up-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #38bdf8, #0284c7);
+  border: 2px solid #bae6fd;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+  margin-left: 4px;
+}
+
+/* 3-column Stats Strip (Équipe | Niveau | Capacité Rayon) */
+.emp-summary-strip {
+  width: 100%;
+  margin-top: 10px;
+  background: rgba(34, 28, 21, 0.72);
+  border-top: 1.5px solid rgba(212, 168, 83, 0.55);
+  border-bottom: 1.5px solid rgba(212, 168, 83, 0.45);
+  border-radius: 10px;
+  padding: 8px 6px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  text-align: center;
+  color: #f8f0df;
+}
+.emp-sum-cell {
+  padding: 0 4px;
+  cursor: pointer;
+}
+.emp-sum-cell + .emp-sum-cell {
+  border-left: 1px solid rgba(255, 235, 190, 0.28);
+}
+.emp-sum-lbl { font-size: 11px; color: #e2d5c1; font-weight: 700; }
+.emp-sum-val { font-size: 18px; font-weight: 900; color: #ffffff; margin-top: 2px; }
+.emp-sum-sub { font-size: 9.5px; font-weight: 800; margin-top: 1px; }
+
+/* Big Golden Action Row (Améliorer / Promouvoir) */
+.emp-action-row {
+  width: 100%;
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  position: relative;
+}
+
+.gold-ornate-btn {
+  min-width: 196px;
+  padding: 9px 20px;
+  background: linear-gradient(180deg, #fff3a1 0%, #f5c542 45%, #d69315 100%);
+  border: 2.5px solid #fef08a;
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5), inset 0 2px 3px rgba(255,255,255,0.75);
+  color: #3a1f0b;
+  font-size: 17px;
+  font-weight: 900;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.15;
+  position: relative;
+}
+.gold-ornate-btn:active { transform: scale(0.96); }
+.gold-ornate-btn.disabled {
+  background: linear-gradient(180deg, #78716c, #44403c);
+  border-color: #a8a29e;
+  color: #e7e5e4;
+}
+.gold-ornate-sub {
+  font-size: 12px;
+  font-weight: 900;
+  color: #1e293b;
+  margin-top: 1px;
+}
+.red-dot {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #ef4444;
+  border: 1.5px solid #ffffff;
+}
+
+.round-menu-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #f8fafc, #cbd5e1);
+  border: 2.5px solid #475569;
+  color: #1e293b;
+  font-size: 20px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.45);
+}
+
+.purple-exchange-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: transparent;
+  border: none;
+  color: #f8f0df;
+  font-size: 11.5px;
+  font-weight: 900;
+  cursor: pointer;
+  text-shadow: 0 1px 3px #000;
+}
+
+/* Fragment bar (144546.jpg) */
+.frag-bar-row {
+  width: 82%;
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.frag-bar-track {
+  flex: 1;
+  height: 20px;
+  background: rgba(20, 16, 12, 0.85);
+  border: 1.5px solid #a68b60;
+  border-radius: 10px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.frag-bar-fill {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  background: linear-gradient(90deg, #f59e0b, #fde047);
+}
+.frag-bar-txt {
+  position: relative;
+  z-index: 2;
+  font-size: 12px;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 0 1px 2px #000;
+}
+
+/* Skill description box (144545.jpg) */
+.skill-desc-title {
+  width: 100%;
+  font-size: 18px;
+  font-weight: 900;
+  color: #f5d68b;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.75);
+  margin-bottom: 6px;
+}
+.skill-desc-box {
+  width: 100%;
+  background: rgba(34, 28, 22, 0.85);
+  border: 1.5px solid rgba(212, 168, 83, 0.45);
+  border-radius: 12px;
+  padding: 11px 13px;
+  color: #f5efe6;
+  font-size: 13px;
+  line-height: 1.38;
+}
+.skill-req-red {
+  margin-top: 9px;
+  font-size: 13.5px;
+  font-weight: 900;
+  color: #f87171;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.85);
+}
+
+/* Exact Bottom 3-Tab RPG Bar (Stats | Compétences | Équipement) */
+.emp-rpg-bottom-tabs {
+  position: relative;
+  z-index: 12;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: #171715;
+  border-top: 2px solid #8a6d43;
+  padding-bottom: var(--safe-bottom);
+  flex-shrink: 0;
+}
+
+.emp-rpg-tab {
+  padding: 14px 6px;
+  border: none;
+  background: transparent;
+  color: #9b886f;
+  font-size: 15px;
+  font-weight: 900;
+  cursor: pointer;
+  position: relative;
+}
+.emp-rpg-tab + .emp-rpg-tab {
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+}
+.emp-rpg-tab.active {
+  background: linear-gradient(180deg, #fae8be 0%, #e5c27b 100%);
+  color: #2b1a0c;
+  box-shadow: inset 0 0 0 2px #c89d54;
+}
+.emp-rpg-tab.active::before {
+  content: '◆';
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #fae8be;
+  font-size: 13px;
+  text-shadow: 0 0 3px #5c3a14;
+}
+
+/* ==================== SUB-MODALS (Roster Picker, Post Assignment, Monthly Report) ==================== */
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(6, 12, 24, 0.86);
+  z-index: 60;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+.modal-backdrop.open { display: flex; }
+
+.sheet-modal {
+  width: 100%;
+  max-width: 450px;
+  max-height: 88%;
+  background: linear-gradient(180deg, #132d54, #09172e);
+  border: 2.5px solid #fbbf24;
+  border-radius: 20px;
+  padding: 14px;
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 12px 38px rgba(0,0,0,0.85);
+}
+
+.sheet-scroll {
+  overflow-y: auto;
+  flex: 1;
+  margin-top: 8px;
+}
+
+.roster-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.roster-card {
+  background: linear-gradient(180deg, #2a1e15, #1b130d);
+  border: 2px solid #b45309;
+  border-radius: 13px;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.roster-card.locked { opacity: 0.6; border-color: #475569; }
+.roster-thumb {
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 2px solid #fbbf24;
+  flex-shrink: 0;
+  background: #1e293b;
+}
+.roster-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
+
+
+/* ==================== SMART AUTO-CROP FOR GOOGLE DRIVE FULL-CARD IMAGES ==================== */
+.emp-portrait-wrap {
+  position: relative;
+}
+.emp-portrait-wrap img.emp-crop-local {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+}
+/* 9:20 phone screenshots (e.g. 1344x2986) -> zoom cleanly onto halo portrait */
+.emp-portrait-wrap img.emp-crop-tall {
+  position: absolute;
+  width: 128%;
+  height: auto;
+  max-width: none;
+  left: -14%;
+  top: -43%;
+  object-fit: unset;
+}
+/* 9:16 Gemini generated cards (e.g. 1024x1792) -> zoom cleanly onto halo portrait */
+.emp-portrait-wrap img.emp-crop-mid {
+  position: absolute;
+  width: 128%;
+  height: auto;
+  max-width: none;
+  left: -14%;
+  top: -26%;
+  object-fit: unset;
+}
+
+.roster-thumb, .frag-thumb {
+  position: relative;
+  overflow: hidden;
+}
+.roster-thumb img.thumb-crop-tall, .frag-thumb img.thumb-crop-tall {
+  position: absolute;
+  width: 175%;
+  height: auto;
+  max-width: none;
+  left: -37.5%;
+  top: -72%;
+  object-fit: unset;
+}
+.roster-thumb img.thumb-crop-mid, .frag-thumb img.thumb-crop-mid {
+  position: absolute;
+  width: 175%;
+  height: auto;
+  max-width: none;
+  left: -37.5%;
+  top: -46%;
+  object-fit: unset;
+}
+
+
+/* ==================== V5: FULL-SCREEN EMPLOYEE OVERVIEW (BEFORE INDIVIDUAL VIEW) ==================== */
+.emp-overview-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 42;
+  display: none;
+  flex-direction: column;
+  background:
+    radial-gradient(circle at 50% 18%, rgba(255, 238, 190, 0.92) 0%, rgba(235, 214, 180, 0.98) 46%, rgba(196, 173, 140, 1) 100%);
+  color: #3a1f0b;
+  overflow: hidden;
+  animation: fadeSlideIn 0.18s ease-out;
+}
+.emp-overview-screen.open { display: flex; }
+
+.emp-ov-header {
+  padding: calc(12px + var(--safe-top)) 12px 10px 0;
+  background: linear-gradient(180deg, rgba(160, 114, 52, 0.25), rgba(160, 114, 52, 0.05));
+  border-bottom: 2px solid rgba(154, 107, 45, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.emp-ov-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 8px 12px 4px;
+  flex-shrink: 0;
+}
+.emp-ov-statbox {
+  background: rgba(42, 29, 18, 0.88);
+  border: 1.5px solid #d4a853;
+  border-radius: 12px;
+  padding: 6px 8px;
+  text-align: center;
+  color: #fff8eb;
+}
+.emp-ov-statlbl { font-size: 9.5px; color: #e2d5c1; font-weight: 700; text-transform: uppercase; }
+.emp-ov-statval { font-size: 14px; font-weight: 900; color: #fde047; margin-top: 1px; }
+
+.emp-ov-filters {
+  padding: 6px 12px 4px;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+.emp-ov-filters::-webkit-scrollbar { display: none; }
+
+.emp-ov-pill {
+  flex-shrink: 0;
+  background: rgba(42, 29, 18, 0.82);
+  border: 1.5px solid #b58943;
+  color: #f8ecd5;
+  border-radius: 11px;
+  padding: 6px 10px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.emp-ov-pill.active {
+  background: linear-gradient(180deg, #fff18f, #e8a41e);
+  color: #3a1f0b;
+  border-color: #ffffff;
+}
+
+.emp-ov-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 12px calc(18px + var(--safe-bottom));
+  -webkit-overflow-scrolling: touch;
+}
+
+.emp-ov-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 9px;
+}
+
+.emp-ov-card {
+  background: linear-gradient(180deg, #2d2015 0%, #1c130c 100%);
+  border: 2.2px solid #d97706;
+  border-radius: 15px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  color: #fff8eb;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(45, 25, 8, 0.35);
+  transition: transform 0.1s ease;
+  position: relative;
+}
+.emp-ov-card:active { transform: scale(0.97); }
+.emp-ov-card.locked { opacity: 0.72; }
+
+.emp-ov-card-media {
+  position: relative;
+  width: 100%;
+  height: 118px;
+  background: radial-gradient(circle at 50% 45%, #f7e4b4, #4c3723);
+  overflow: hidden;
+}
+.emp-ov-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+}
+.emp-ov-card-media img.ov-crop-tall {
+  position: absolute;
+  width: 132%;
+  height: auto;
+  max-width: none;
+  left: -16%;
+  top: -66%;
+  object-fit: unset;
+}
+.emp-ov-card-media img.ov-crop-mid {
+  position: absolute;
+  width: 132%;
+  height: auto;
+  max-width: none;
+  left: -16%;
+  top: -40%;
+  object-fit: unset;
+}
+
+.emp-ov-rarity-tag {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  padding: 2px 6px;
+  border-radius: 7px;
+  font-size: 8.5px;
+  font-weight: 900;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.45);
+}
+
+.emp-ov-lvl-tag {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: rgba(15, 23, 42, 0.85);
+  color: #fde047;
+  padding: 2px 6px;
+  border-radius: 7px;
+  font-size: 9.5px;
+  font-weight: 900;
+}
+
+.emp-ov-card-info {
+  padding: 7px 8px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.emp-ov-name {
+  font-size: 13px;
+  font-weight: 900;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.emp-ov-dept {
+  font-size: 10.5px;
+  color: #e2d5c1;
+  font-weight: 700;
+}
+.emp-ov-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 2px;
+  font-size: 10.5px;
+  font-weight: 900;
+  color: #fde047;
+}
+

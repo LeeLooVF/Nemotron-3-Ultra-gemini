@@ -1,0 +1,579 @@
+/* ==================== V19 UNIFIED THEME: SUPER U ROYAL BLUE, CREAM & GOLD ==================== */
+
+/* --- TOP HUD (Cream & Gold Glossy Pills) --- */
+#app .top-hud .hud-pill {
+  background: linear-gradient(180deg, #ffffff 0%, #f6e7c6 100%);
+  border: 2.4px solid #e0a526;
+  color: #2b1a0c;
+  border-radius: 26px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.38), inset 0 2px 0 #ffffff, inset 0 -2px 0 rgba(217, 155, 38, 0.32);
+}
+#app .hud-time,
+#app .hud-emp-num,
+#app .hud-money {
+  color: #1e293b;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+#app .hud-emp-lbl {
+  color: #5c3a14;
+  font-weight: 800;
+}
+#app .phase-badge {
+  background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+  color: #3a1f07;
+  border: 1.2px solid #fef08a;
+  font-weight: 900;
+}
+#app .hud-gain {
+  background: linear-gradient(180deg, #22c55e, #15803d);
+  color: #ffffff;
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-weight: 900;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  display: inline-block;
+}
+#app .clock-dial {
+  background: #ffffff;
+  border: 2.5px solid #d99b26;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+#app .hud-time-subpill {
+  background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+  border: 1.5px solid #93c5fd;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.35);
+}
+
+/* --- RIGHT MAP CONTROLS (Circular Royal Blue & Gold) --- */
+#app .map-controls .map-btn {
+  background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+  border: 2.2px solid #f5b935;
+  color: #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.4), inset 0 1.5px 0 rgba(255, 255, 255, 0.45);
+}
+#app .map-controls .map-btn.active {
+  background: linear-gradient(180deg, #fde047 0%, #d97706 100%);
+  color: #3a1f07;
+  border-color: #ffffff;
+}
+
+/* --- CAMERA STRIP (Rounded Square Cream Cards + Gold Star on Active) --- */
+#app .cam-strip {
+  bottom: 94px;
+  padding: 6px 8px;
+  gap: 7px;
+  align-items: flex-end;
+}
+#app .cam-strip .cam-chip {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 60px;
+  width: 60px;
+  height: 58px;
+  padding: 4px 3px;
+  gap: 2px;
+  border-radius: 15px;
+  background: linear-gradient(180deg, #ffffff 0%, #f3ead7 100%);
+  border: 2px solid #d4b06a;
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.28), inset 0 1.5px 0 #ffffff;
+  color: #1e3a5f;
+  flex-shrink: 0;
+  overflow: visible;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+#app .cam-chip .cam-ico {
+  font-size: 22px;
+  line-height: 1.05;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.18));
+}
+#app .cam-chip .cam-lbl {
+  font-size: 9.5px;
+  font-weight: 900;
+  line-height: 1.05;
+  text-align: center;
+  white-space: nowrap;
+  letter-spacing: -0.2px;
+}
+#app .cam-strip .cam-chip.active {
+  background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+  border: 2.4px solid #f5b935;
+  color: #ffffff;
+  transform: translateY(-3px);
+  box-shadow: 0 5px 14px rgba(29, 78, 216, 0.45), 0 0 0 2px rgba(255, 255, 255, 0.45) inset;
+}
+#app .cam-chip.active::after {
+  content: '★';
+  position: absolute;
+  top: -7px;
+  right: -6px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #fef08a, #f59e0b);
+  border: 1.5px solid #92400e;
+  color: #78350f;
+  font-size: 10px;
+  line-height: 15px;
+  text-align: center;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+}
+
+/* --- BOTTOM NAVIGATION DOCK (Royal Blue + Gold Rim + 5 Glossy Colored Tiles) --- */
+#app .bottom-nav {
+  height: 86px;
+  padding: 6px 6px 8px 6px;
+  background: linear-gradient(180deg, #2166d1 0%, #0f3b86 100%);
+  border-top: 3px solid #f5b935;
+  border-top-left-radius: 22px;
+  border-top-right-radius: 22px;
+  box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.28);
+  overflow: visible;
+}
+#app .bottom-nav .nav-tab,
+#app .bottom-nav .nav-tab.active {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0 2px;
+  gap: 3px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  overflow: visible;
+  transform: none;
+}
+.nav-tile {
+  position: relative;
+  width: 52px;
+  height: 50px;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2.3px solid #f7c948;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4), inset 0 2px 0 rgba(255, 255, 255, 0.55);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+#app .nav-tile .nav-tab-svg {
+  width: 36px;
+  height: 36px;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.3));
+}
+.nav-tile.tile-green  { background: linear-gradient(180deg, #4ade80 0%, #15803d 100%); }
+.nav-tile.tile-orange { background: linear-gradient(180deg, #fbbf24 0%, #c2410c 100%); }
+.nav-tile.tile-blue   { background: linear-gradient(180deg, #60a5fa 0%, #1d4ed8 100%); }
+.nav-tile.tile-purple { background: linear-gradient(180deg, #c084fc 0%, #6b21a8 100%); }
+.nav-tile.tile-gold {
+  width: 58px;
+  height: 56px;
+  transform: translateY(-7px);
+  background: linear-gradient(180deg, #fef08a 0%, #f59e0b 100%);
+  border: 2.6px solid #fff8dc;
+  box-shadow: 0 6px 16px rgba(245, 158, 11, 0.6), inset 0 2px 0 #ffffff;
+}
+#app .nav-tab.active .nav-tile {
+  transform: translateY(-8px) scale(1.07);
+  border-color: #ffffff;
+  box-shadow: 0 0 18px rgba(254, 240, 138, 0.85), 0 6px 14px rgba(0, 0, 0, 0.45);
+}
+#app .nav-tab .nav-tab-label {
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1.05;
+  text-shadow: 0 1.5px 2px rgba(0, 0, 0, 0.65);
+  white-space: nowrap;
+}
+#app .nav-tab.active .nav-tab-label {
+  color: #fef08a;
+  text-shadow: 0 1.5px 3px rgba(0, 0, 0, 0.8);
+}
+.nav-crown-mini { font-size: 9px; }
+#app .nav-badge-emp {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, #ef4444, #b91c1c);
+  border: 1.8px solid #ffffff;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+/* --- FULLSCREEN MENUS, CARDS & HIGH-CONTRAST TEXT --- */
+#app .fullscreen-screen {
+  background: linear-gradient(180deg, #f7f0df 0%, #e9dcbe 100%);
+  color: #172554;
+}
+#app .fs-header {
+  background: linear-gradient(180deg, #1d5bbf 0%, #103c86 100%);
+  border-bottom: 2.5px solid #f5b935;
+  color: #ffffff;
+}
+#app .fs-title {
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+#app .fs-back-btn,
+#app .fs-money-chip {
+  background: linear-gradient(180deg, #fffdf7 0%, #f3e4c3 100%);
+  border: 1.8px solid #d99b26;
+  color: #1e293b;
+  font-weight: 900;
+}
+#app .fs-body {
+  background: transparent;
+  color: #172554;
+}
+#app .card,
+#app .section-card,
+#app .panel-card,
+#app .item-card,
+#app .modal-card,
+#app .modal-sheet {
+  background: linear-gradient(180deg, #ffffff 0%, #faf3e3 100%);
+  border: 1.8px solid #d8be89;
+  color: #172554;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.1);
+  border-radius: 16px;
+}
+#app .card-title,
+#app .section-title,
+#app .item-name {
+  color: #172554;
+  font-weight: 900;
+}
+#app .item-desc,
+#app .item-meta,
+#app .kpi-lbl {
+  color: #475569;
+  font-weight: 700;
+}
+#app .kpi-box {
+  background: linear-gradient(180deg, #ffffff 0%, #f3e8cf 100%);
+  border: 1.6px solid #d4b06a;
+  color: #172554;
+  border-radius: 14px;
+}
+#app .kpi-num {
+  color: #1d4ed8;
+  font-weight: 900;
+}
+#app .ledger-row {
+  background: #f8f2e4;
+  border: 1.2px solid #e2d1ae;
+  color: #1e293b;
+  border-radius: 10px;
+}
+#app .ledger-row span {
+  color: #1e293b;
+  font-weight: 700;
+}
+#app .ledger-row.total {
+  background: #fee2e2;
+  border-color: #f87171;
+  color: #991b1b;
+}
+#app .ledger-row.total span {
+  color: #991b1b;
+  font-weight: 900;
+}
+#app .ledger-row.net-pos {
+  background: #dcfce7;
+  border-color: #4ade80;
+  color: #14532d;
+}
+#app .ledger-row.net-pos span {
+  color: #14532d;
+  font-weight: 900;
+}
+#app .progress-track {
+  background: #e2d5b8;
+  border: 1px solid #cbb68a;
+}
+#app .profit-banner {
+  background: linear-gradient(180deg, #1d5bbf 0%, #103c86 100%);
+  border: 2px solid #f5b935;
+  color: #ffffff;
+}
+#app .profit-banner-title,
+#app .profit-banner-sub {
+  color: #ffffff;
+}
+#app .cat-pill {
+  background: #ffffff;
+  border: 1.6px solid #d4b06a;
+  color: #1e3a5f;
+  font-weight: 800;
+}
+#app .cat-pill.active {
+  background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+  border-color: #f5b935;
+  color: #ffffff;
+}
+#app .search-input {
+  background: #ffffff;
+  border: 1.8px solid #d4b06a;
+  color: #172554;
+}
+#app .search-input::placeholder {
+  color: #64748b;
+}
+#app .btn-game {
+  background: linear-gradient(180deg, #fde047 0%, #d97706 100%);
+  border: 1.8px solid #92400e;
+  color: #3a1f07;
+  font-weight: 900;
+}
+#app .btn-game.blue {
+  background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+  border-color: #f5b935;
+  color: #ffffff;
+}
+#app .btn-game.green {
+  background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+  border-color: #14532d;
+  color: #ffffff;
+}
+
+/* --- EMPLOYEE OVERVIEW & DETAIL SCREENS --- */
+#empOverviewScreen,
+.emp-overview-screen {
+  background: linear-gradient(180deg, #f7f0df 0%, #e9dcbe 100%);
+  color: #172554;
+}
+.emp-ov-header,
+.emp-rpg-header {
+  background: linear-gradient(180deg, #1d5bbf 0%, #103c86 100%);
+  border-bottom: 2.6px solid #f5b935;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.3);
+}
+.emp-ov-header .emp-hero-name,
+.emp-rpg-header .emp-hero-name {
+  color: #ffffff;
+  text-shadow: 0 1.5px 3px rgba(0, 0, 0, 0.45);
+}
+.emp-ov-header .emp-title-ornament span {
+  color: #fde68a;
+}
+.emp-ov-header .emp-orn-line {
+  background: linear-gradient(90deg, transparent, #f5b935, transparent);
+}
+.emp-back-ribbon,
+.emp-book-btn {
+  background: linear-gradient(180deg, #fffdf7 0%, #f3e4c3 100%);
+  border: 2px solid #d99b26;
+  color: #1e293b;
+  border-radius: 14px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+}
+.emp-ov-stats {
+  background: transparent;
+}
+.emp-ov-statbox {
+  background: linear-gradient(180deg, #ffffff 0%, #f5ebd4 100%);
+  border: 2px solid #d99b26;
+  border-radius: 14px;
+  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.14), inset 0 1.5px 0 #ffffff;
+}
+.emp-ov-statlbl {
+  color: #475569;
+  font-weight: 800;
+}
+.emp-ov-statval {
+  color: #172554;
+  font-weight: 900;
+}
+.emp-ov-pill {
+  background: linear-gradient(180deg, #ffffff 0%, #f3e8cf 100%);
+  border: 1.8px solid #d4b06a;
+  color: #1e3a5f;
+  font-weight: 800;
+  border-radius: 14px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+}
+.emp-ov-pill.active {
+  background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+  border: 2px solid #f5b935;
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(29, 78, 216, 0.4);
+}
+.emp-ov-card {
+  background: linear-gradient(180deg, #ffffff 0%, #faf3e3 100%);
+  border-width: 2.2px;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+  overflow: hidden;
+}
+.emp-ov-card-media {
+  background: radial-gradient(circle at 50% 45%, #fffdf7 0%, #e7d7b6 100%);
+}
+.emp-ov-card-info {
+  background: linear-gradient(180deg, #1d5bbf 0%, #103c86 100%);
+  border-top: 2px solid #f5b935;
+  color: #ffffff;
+}
+.emp-ov-name {
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+.emp-ov-dept { color: #dbeafe; }
+.emp-ov-foot { color: #fde68a; }
+.emp-stage-themed {
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+}
+.emp-isolated-portrait {
+  object-fit: contain;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.45));
+  background: transparent;
+}
+.emp-rpg-bottom-tabs {
+  background: linear-gradient(180deg, #1d5bbf 0%, #0f3a84 100%);
+  border-top: 2.5px solid #f5b935;
+}
+.emp-rpg-tab {
+  color: #dbeafe;
+  font-weight: 800;
+}
+.emp-rpg-tab.active {
+  background: linear-gradient(180deg, #fef08a 0%, #f59e0b 100%);
+  color: #3a1f07;
+  border-top: 2px solid #ffffff;
+}
+
+/* --- SECTOR MANAGERS PANEL --- */
+.mgr-intro {
+  background: linear-gradient(180deg, #1d5bbf 0%, #103c86 100%);
+  border: 1.8px solid #f5b935;
+  color: #ffffff;
+  border-radius: 14px;
+  padding: 10px 12px;
+  font-size: 12px;
+  line-height: 1.4;
+  margin-bottom: 10px;
+}
+.mgr-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+.mgr-card {
+  background: linear-gradient(180deg, #ffffff, #faf3e3);
+  border: 1.6px solid #d4b06a;
+  border-radius: 14px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mgr-card.has-mgr {
+  border-color: #2563eb;
+  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.18);
+}
+.mgr-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  color: #172554;
+}
+.mgr-bonus {
+  background: #dcfce7;
+  border: 1px solid #22c55e;
+  color: #15803d;
+  font-size: 11px;
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+.mgr-select {
+  background: #ffffff;
+  color: #172554;
+  border: 1.5px solid #d4b06a;
+  border-radius: 9px;
+  padding: 7px 9px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+/* ==================== V20 PORTRAIT FIX: FULL HEAD VISIBLE, ZERO CROPPING ==================== */
+
+/* Employee Detail Screen: Top bar in Royal Blue & Gold */
+#empFullScreen .emp-top-bar {
+  background: linear-gradient(180deg, #1d5bbf 0%, #103c86 100%);
+  border-bottom: 2.6px solid #f5b935;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.35);
+}
+#empFullScreen .emp-top-bar .emp-hero-name {
+  color: #ffffff;
+  text-shadow: 0 1.5px 3px rgba(0, 0, 0, 0.45);
+}
+#empFullScreen .emp-top-bar .emp-orn-line {
+  background: linear-gradient(90deg, transparent, #f5b935, transparent);
+}
+
+/* Detail portrait container: NO oval mask, NO border-radius, NO overflow clipping */
+#empFullScreen .emp-visual-layer {
+  padding-top: 10px;
+  padding-bottom: 195px;
+  align-items: center;
+  justify-content: center;
+}
+#empFullScreen .emp-portrait-wrap {
+  width: 290px;
+  height: 360px;
+  max-width: 78vw;
+  max-height: 46vh;
+  border-radius: 0;
+  overflow: visible;
+  -webkit-mask-image: none;
+  mask-image: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+#empFullScreen .emp-portrait-wrap img,
+#empFullScreen .emp-portrait-wrap img.emp-isolated-portrait {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45));
+  background: transparent;
+}
+
+/* Overview grid cards: show full portrait head-to-waist without cutting the top of the head */
+#empOverviewScreen .emp-ov-card-media {
+  height: 158px;
+  padding: 6px 4px 0 4px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+#empOverviewScreen .emp-ov-card-media img,
+#empOverviewScreen .emp-ov-card-media img.emp-isolated-portrait {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.28));
+  background: transparent;
+}

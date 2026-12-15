@@ -1,0 +1,96 @@
+name: Compiler APK Android (Vite + TypeScript + Capacitor)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Récupérer le dépôt GitHub
+        uses: actions/checkout@v4
+
+      - name: 2. Découper les 1 200 vignettes produits WebP propres
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 scripts/fetch_article_planches.py || true
+          python3 scripts/build_item_sprites.py || true
+          if [ "$(ls -1 public/assets/items/*.webp 2>/dev/null | wc -l)" -ge 1000 ]; then
+            rm -f public/assets/articles/*.jpg
+          fi
+
+      - name: 3. Installer Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 4. Installer les dépendances npm
+        run: npm install
+
+      - name: 5. Vérifier TypeScript (typecheck) et lancer les tests Vitest
+        run: |
+          npm run typecheck
+          npm run test
+
+      - name: 6. Compiler le bundle Web (Vite -> www/)
+        run: npm run build
+
+      - name: 7. Installer Java 17 (requis pour Gradle / Android)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: 8. Générer et synchroniser le projet Android Capacitor
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: 9. Verrouiller l'orientation portrait dans AndroidManifest
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if ! grep -q "screenOrientation" "$MANIFEST"; then
+            sed -i 's/<activity/<activity android:screenOrientation="portrait"/' "$MANIFEST"
+          fi
+
+      - name: 10. Compiler l'APK Debug avec Gradle
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: 11. Renommer l'APK Debug avec la version et le numéro de build
+        run: |
+          VER=$(grep -o '"version":[0-9]*' src/game/config/layout.ts | head -n1 | cut -d':' -f2)
+          VER=${VER:-26}
+          cp android/app/build/outputs/apk/debug/app-debug.apk "SuperMarketU-Tycoon-v${VER}-build${{ github.run_number }}.apk"
+
+      - name: 12. Publier l'APK Debug en Artifact téléchargeable
+        uses: actions/upload-artifact@v4
+        with:
+          name: SuperMarketU-Tycoon-v26-build-${{ github.run_number }}
+          path: SuperMarketU-Tycoon-*.apk
+          retention-days: 30
+
+      - name: 13. Compiler l'APK Release signé (optionnel si KEYSTORE_BASE64 configuré)
+        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
+        working-directory: android
+        run: |
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > app/release.keystore
+          ./gradlew assembleRelease             -Pandroid.injected.signing.store.file=release.keystore             -Pandroid.injected.signing.store.password="${{ secrets.KEYSTORE_PASSWORD }}"             -Pandroid.injected.signing.key.alias="${{ secrets.KEY_ALIAS }}"             -Pandroid.injected.signing.key.password="${{ secrets.KEY_PASSWORD }}"
+          VER=$(grep -o '"version":[0-9]*' ../src/game/config/layout.ts | head -n1 | cut -d':' -f2)
+          VER=${VER:-26}
+          cp app/build/outputs/apk/release/app-release.apk "../SuperMarketU-Tycoon-v${VER}-release-build${{ github.run_number }}.apk"
+
+      - name: 14. Publier l'APK Release (optionnel)
+        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: SuperMarketU-Tycoon-v26-release-build-${{ github.run_number }}
+          path: SuperMarketU-Tycoon-*-release-*.apk
+          retention-days: 30

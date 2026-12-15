@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Éditeur de Carte 3D — Super U Tycoon v25</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #162238;
+    --panel2: #1e2e4a;
+    --border: #334e78;
+    --gold: #f5b935;
+    --blue: #2563eb;
+    --blue2: #3b82f6;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --danger: #ef4444;
+    --green: #22c55e;
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+  }
+
+  /* TOP TOOLBAR */
+  .topbar {
+    height: 52px; background: linear-gradient(180deg, #1d5bbf 0%, #103c86 100%);
+    border-bottom: 2.5px solid var(--gold);
+    display: flex; align-items: center; gap: 8px; padding: 0 12px;
+    flex-shrink: 0; overflow-x: auto; white-space: nowrap;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.4);
+  }
+  .brand {
+    font-weight: 900; font-size: 14px; color: #fff; margin-right: 6px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .brand span.ver {
+    background: var(--gold); color: #3a1f07; padding: 2px 7px;
+    border-radius: 99px; font-size: 11px; font-weight: 900;
+  }
+  .sep { width: 1px; height: 26px; background: rgba(255,255,255,0.22); margin: 0 2px; flex-shrink: 0; }
+  .btn {
+    background: rgba(15,23,42,0.55); border: 1.5px solid rgba(255,255,255,0.25);
+    color: #fff; padding: 6px 10px; border-radius: 9px; font-size: 12px;
+    font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    transition: all 0.14s ease; flex-shrink: 0;
+  }
+  .btn:hover { background: rgba(59,130,246,0.5); border-color: var(--gold); }
+  .btn.active { background: var(--gold); color: #3a1f07; border-color: #fff; }
+  .btn.green { background: linear-gradient(180deg, #22c55e, #15803d); border-color: #86efac; }
+  .btn.gold { background: linear-gradient(180deg, #fde047, #d97706); color: #3a1f07; border-color: #fef08a; }
+  .btn.danger { background: linear-gradient(180deg, #ef4444, #b91c1c); border-color: #fca5a5; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* MAIN WORKSPACE */
+  .workspace {
+    flex: 1; display: flex; min-height: 0; position: relative;
+  }
+
+  /* LEFT PALETTE */
+  .sidebar-left {
+    width: 255px; background: var(--panel); border-right: 1.5px solid var(--border);
+    display: flex; flex-direction: column; flex-shrink: 0; min-height: 0;
+  }
+  .mode-tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 8px;
+    background: #101b2e; border-bottom: 1px solid var(--border);
+  }
+  .mode-tab {
+    background: var(--panel2); border: 1.5px solid var(--border); color: var(--muted);
+    padding: 7px 4px; border-radius: 8px; font-size: 11.5px; font-weight: 800;
+    cursor: pointer; text-align: center;
+  }
+  .mode-tab.active {
+    background: linear-gradient(180deg, #3b82f6, #1d4ed8);
+    border-color: var(--gold); color: #fff;
+  }
+  .search-wrap { padding: 8px; border-bottom: 1px solid var(--border); }
+  .search-wrap input {
+    width: 100%; padding: 7px 10px; border-radius: 8px; border: 1.5px solid var(--border);
+    background: #0f172a; color: #fff; font-size: 12.5px; outline: none; user-select: text;
+  }
+  .search-wrap input:focus { border-color: var(--gold); }
+  .palette-scroll { flex: 1; overflow-y: auto; padding: 8px; }
+  .cat-title {
+    font-size: 10.5px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.6px;
+    color: var(--gold); margin: 10px 0 6px 2px;
+  }
+  .cat-title:first-child { margin-top: 2px; }
+  .pal-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .pal-item {
+    background: var(--panel2); border: 1.5px solid var(--border); border-radius: 10px;
+    padding: 6px 4px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    cursor: pointer; transition: all 0.14s ease; text-align: center;
+  }
+  .pal-item:hover { border-color: var(--gold); transform: translateY(-1px); }
+  .pal-item.selected {
+    border-color: var(--gold); background: rgba(37, 99, 235, 0.35);
+    box-shadow: 0 0 0 2px rgba(245, 185, 53, 0.35);
+  }
+  .pal-item img {
+    width: 48px; height: 42px; object-fit: contain;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.45));
+  }
+  .pal-item .pal-fallback {
+    width: 48px; height: 42px; display: flex; align-items: center; justify-content: center;
+    font-size: 22px; background: rgba(15,23,42,0.5); border-radius: 7px;
+  }
+  .pal-item span {
+    font-size: 10.5px; font-weight: 700; color: #e2e8f0; line-height: 1.15;
+  }
+  .pal-badge-new {
+    background: #22c55e; color: #052e16; font-size: 8.5px; font-weight: 900;
+    padding: 1px 5px; border-radius: 99px; margin-top: -2px;
+  }
+
+  /* CENTER CANVAS */
+  .canvas-wrap {
+    flex: 1; position: relative; overflow: hidden; background: #0d1626;
+  }
+  canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+  canvas.placing { cursor: crosshair; }
+  canvas.dragging { cursor: grabbing; }
+
+  .hud-status {
+    position: absolute; bottom: 10px; left: 10px;
+    background: rgba(15,23,42,0.88); border: 1.5px solid var(--border);
+    border-radius: 10px; padding: 6px 11px; font-size: 11.5px; color: #cbd5e1;
+    display: flex; gap: 12px; align-items: center; pointer-events: none;
+  }
+  .hud-status b { color: var(--gold); }
+
+  .cam-bar {
+    position: absolute; top: 10px; left: 10px;
+    display: flex; gap: 5px; flex-wrap: wrap;
+  }
+  .cam-pill {
+    background: rgba(15,23,42,0.85); border: 1.5px solid var(--border);
+    color: #e2e8f0; padding: 5px 9px; border-radius: 99px; font-size: 11px;
+    font-weight: 800; cursor: pointer;
+  }
+  .cam-pill:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* RIGHT INSPECTOR */
+  .sidebar-right {
+    width: 270px; background: var(--panel); border-left: 1.5px solid var(--border);
+    display: flex; flex-direction: column; flex-shrink: 0; min-height: 0;
+  }
+  .insp-head {
+    padding: 10px 12px; background: #101b2e; border-bottom: 1px solid var(--border);
+    font-weight: 900; font-size: 13px; color: var(--gold);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .insp-body {
+    flex: 1; overflow-y: auto; padding: 10px 12px; font-size: 12px;
+  }
+  .field-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;
+  }
+  .field { display: flex; flex-direction: column; gap: 3px; margin-bottom: 8px; }
+  .field label { font-size: 10.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+  .field input, .field select {
+    width: 100%; padding: 6px 8px; border-radius: 7px; border: 1.5px solid var(--border);
+    background: #0f172a; color: #fff; font-size: 12.5px; font-weight: 600;
+    user-select: text; -webkit-user-select: text;
+  }
+  .field input:focus, .field select:focus { outline: none; border-color: var(--gold); }
+  .rot-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 8px; }
+  .rot-btn {
+    background: var(--panel2); border: 1.5px solid var(--border); color: #e2e8f0;
+    padding: 6px 2px; border-radius: 7px; font-size: 11px; font-weight: 800; cursor: pointer;
+  }
+  .rot-btn.active { background: var(--gold); color: #3a1f07; border-color: #fff; }
+  .action-stack { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+  .empty-insp {
+    color: var(--muted); text-align: center; padding: 28px 10px; line-height: 1.5;
+  }
+  .sprite-warn {
+    background: rgba(245, 158, 11, 0.16); border: 1.5px solid var(--gold);
+    border-radius: 10px; padding: 8px 10px; margin-bottom: 10px; font-size: 11.5px;
+    color: #fde68a; line-height: 1.4;
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: #103c86; border: 2px solid var(--gold); color: #fff;
+    padding: 9px 18px; border-radius: 99px; font-weight: 800; font-size: 13px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5); opacity: 0; pointer-events: none;
+    transition: all 0.22s ease; z-index: 999;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* MODAL EXPORT */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.72);
+    display: none; align-items: center; justify-content: center; z-index: 900; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 720px; background: var(--panel);
+    border: 2px solid var(--gold); border-radius: 16px; padding: 16px;
+    display: flex; flex-direction: column; gap: 10px; max-height: 85vh;
+  }
+  .modal-box textarea {
+    width: 100%; height: 280px; background: #0b1220; color: #93c5fd;
+    border: 1.5px solid var(--border); border-radius: 10px; padding: 10px;
+    font-family: ui-monospace, Consolas, monospace; font-size: 11.5px;
+    user-select: text; -webkit-user-select: text; resize: vertical;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">🛒 Super U Map Editor <span class="ver">v25</span></div>
+  <div class="sep"></div>
+  <button class="btn active" id="btnToolSelect" title="Sélectionner / Déplacer (V)">✋ Sélection</button>
+  <button class="btn" id="btnToolRotate" title="Pivoter 90° (R)">🔄 Pivoter</button>
+  <button class="btn" id="btnUndo" title="Annuler (Ctrl+Z)">↩️</button>
+  <button class="btn" id="btnRedo" title="Rétablir (Ctrl+Y)">↪️</button>
+  <div class="sep"></div>
+  <button class="btn active" id="btnSnap" title="Aimantation grille 0.5">🧲 Aimant 0.5</button>
+  <button class="btn active" id="btnGrid">⊞ Grille</button>
+  <button class="btn" id="btnCollisions" title="Afficher les zones de collision v22/v23">🚧 Collisions</button>
+  <button class="btn active" id="btnBadges">🏷️ Badges</button>
+  <div class="sep"></div>
+  <label class="btn" title="Charger le dossier www/assets/sprites si le fichier n'est pas dans www/">
+    📁 Sprites <input type="file" id="dirSprites" webkitdirectory multiple hidden>
+  </label>
+  <label class="btn" title="Importer un fichier isoRenderer.js ou JSON">
+    📥 Importer <input type="file" id="fileImport" accept=".json,.js" hidden>
+  </label>
+  <button class="btn gold" id="btnExportModal">📤 Exporter</button>
+  <button class="btn danger" id="btnResetV23" title="Revenir au plan v23 d'origine">♻️ Reset v23</button>
+</div>
+
+<div class="workspace">
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar-left">
+    <div class="mode-tabs">
+      <button class="mode-tab active" data-layer="objects">📦 Objets</button>
+      <button class="mode-tab" data-layer="floors">🧱 Sols</button>
+      <button class="mode-tab" data-layer="walls">🏗️ Murs</button>
+    </div>
+    <div class="search-wrap">
+      <input type="text" id="palSearch" placeholder="🔍 Chercher un objet (caisse, rideau...)">
+    </div>
+    <div class="palette-scroll" id="paletteList"></div>
+  </aside>
+
+  <!-- CENTER CANVAS -->
+  <div class="canvas-wrap">
+    <canvas id="mapCanvas"></canvas>
+    <div class="cam-bar">
+      <button class="cam-pill" data-cam="magasin">🏪 Magasin</button>
+      <button class="cam-pill" data-cam="caisses">🛒 Caisses</button>
+      <button class="cam-pill" data-cam="frais">🍎 Frais</button>
+      <button class="cam-pill" data-cam="rayons">📦 Rayons Est</button>
+      <button class="cam-pill" data-cam="reserve">🚛 Réserve</button>
+      <button class="cam-pill" data-cam="global">🗺️ Plan Entier</button>
+    </div>
+    <div class="hud-status" id="hudStatus">
+      <span>Grille : <b id="stCoord">0.0, 0.0</b></span>
+      <span>Zoom : <b id="stZoom">44%</b></span>
+      <span>Objets : <b id="stCount">65</b></span>
+      <span>Sprites : <b id="stSprites">0/73</b></span>
+    </div>
+  </div>
+
+  <!-- RIGHT INSPECTOR -->
+  <aside class="sidebar-right">
+    <div class="insp-head">
+      <span id="inspTitle">Inspecteur</span>
+      <span id="inspId" style="font-size:11px;color:#94a3b8;">—</span>
+    </div>
+    <div class="insp-body" id="inspBody"></div>
+  </aside>
+</div>
+
+<!-- EXPORT MODAL -->
+<div class="modal-bg" id="exportModal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <b style="color:var(--gold);font-size:15px;">📤 Exporter le plan (compatible isoRenderer.js v23)</b>
+      <button class="btn" id="btnCloseExport">✕ Fermer</button>
+    </div>
+    <div style="font-size:12px;color:#cbd5e1;">
+      Copie la ligne <code>const CUSTOM_LAYOUT = ...;</code> et colle-la ligne 9 de <code>www/js/engine/isoRenderer.js</code>, ou télécharge le JSON.
+    </div>
+    <textarea id="exportText" readonly></textarea>
+    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+      <button class="btn gold" id="btnCopyLine">📋 Copier const CUSTOM_LAYOUT</button>
+      <button class="btn green" id="btnDownloadJson">💾 Télécharger layout_v23.json</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const TW = 42, TH = 21;
+  const STORAGE_KEY = 'super_u_map_editor_v23';
+
+  const DEFAULT_LAYOUT = {"version":25,"map":{"w":98.8,"h":69.6,"showPlinth":true,"showSun":true},"floors":[{"id":"fl_vente","name":"Surface de vente","gx":30.4,"gy":2.8,"w":66.8,"d":57.6,"style":"carrelage","color":"#efe5d5","stroke":"#b9a387"},{"id":"fl_galerie","name":"Galerie Sud","gx":37.2,"gy":60.0,"w":40.0,"d":8.4,"style":"carrelage","color":"#e8dfd1","stroke":"#a89b86"},{"id":"fl_lobby","name":"Hall d'Entrée & Accueil","gx":77.2,"gy":52.4,"w":19.6,"d":16.0,"style":"carrelage","color":"#eee6d8","stroke":"#a89b86"},{"id":"fl_reserve","name":"Grande Réserve & Quai","gx":2.4,"gy":2.8,"w":18.4,"d":25.6,"style":"beton","color":"#cfc9c0","stroke":"#78716c"},{"id":"fl_vest","name":"Vestiaires & Espace Perso","gx":2.4,"gy":29.2,"w":18.4,"d":19.6,"style":"bleu","color":"#cbdce8","stroke":"#476b88"},{"id":"fl_service","name":"Couloir Chambres Froides","gx":20.8,"gy":2.8,"w":9.6,"d":47.2,"style":"service","color":"#d8d2c9","stroke":"#94a3b8"},{"id":"fl_cour","name":"Cour & Espace Fumeur","gx":2.4,"gy":50.0,"w":17.6,"d":18.0,"style":"sombre","color":"#3f4b5b","stroke":"#1e293b"},{"id":"fl_local","name":"Local Indépendant","gx":20.8,"gy":51.6,"w":15.6,"d":16.4,"style":"sombre","color":"#3f4b5b","stroke":"#1e293b"}],"walls":[{"id":"wl_nord","name":"Mur Nord","gx":2.0,"gy":2.2,"w":95.6,"d":0.48,"h":26,"style":"platre"},{"id":"wl_ouest","name":"Mur Ouest","gx":1.9,"gy":2.2,"w":0.48,"d":47.6,"h":26,"style":"platre"},{"id":"wl_est","name":"Muret Est","gx":97.1,"gy":2.2,"w":0.48,"d":66.4,"h":12,"style":"brique"},{"id":"wl_sud1","name":"Muret Sud Ouest","gx":36.8,"gy":68.0,"w":43.6,"d":0.48,"h":9.5,"style":"brique"},{"id":"wl_sud2","name":"Muret Sud Est","gx":92.4,"gy":68.0,"w":5.2,"d":0.48,"h":9.5,"style":"brique"}],"objects":[{"id":"obj_1","type":"quai_chargement","gx":5.8,"gy":5.5,"w":4.4,"d":3.8,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"🚛 Quai Chargement","cat":"reserve","badgeBg":"rgba(30,58,138,0.92)","boxColor":"","rot":0},{"id":"obj_2","type":"reserve_rack","gx":13.3,"gy":6.3,"w":4.2,"d":3.8,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"","cat":"reserve","badgeBg":"","boxColor":"","rot":0},{"id":"obj_3","type":"reserve_rack","gx":6.1,"gy":15.5,"w":4.2,"d":3.8,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"📦 Grande Réserve","cat":"reserve","badgeBg":"rgba(51,65,85,0.92)","boxColor":"","rot":0},{"id":"obj_4","type":"menage_bazar","gx":13.9,"gy":19.4,"w":3.8,"d":3.6,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"🧹 Ménage & Rés. Bazar","cat":"bazar","badgeBg":"rgba(15,118,110,0.92)","boxColor":"","rot":0},{"id":"obj_5","type":"vestiaires","gx":7.9,"gy":35.7,"w":6.2,"d":5.8,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"☕ Vestiaires & Pause","cat":"employes_space","badgeBg":"rgba(30,58,95,0.92)","boxColor":"","rot":0},{"id":"obj_6","type":"abri_fumeur","gx":12.4,"gy":54.2,"w":4.0,"d":3.6,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"🚬 Espace Fumeur","cat":"employes_space","badgeBg":"rgba(51,65,85,0.9)","boxColor":"","rot":0},{"id":"obj_7","type":"water_tank","gx":5.7,"gy":60.3,"w":2.6,"d":2.6,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"💧 Réserve d'eau","cat":"general","badgeBg":"","boxColor":"","rot":0},{"id":"obj_8","type":"chambre_froide","gx":23.5,"gy":5.7,"w":3.8,"d":3.4,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"❄️ Frigos Nord","cat":"frais","badgeBg":"rgba(14,74,117,0.92)","boxColor":"","rot":0},{"id":"obj_9","type":"chambre_froide","gx":23.5,"gy":14.5,"w":3.8,"d":3.4,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"🔪 Labo Ouest","cat":"frais","badgeBg":"rgba(30,41,59,0.90)","boxColor":"","rot":0},{"id":"obj_10","type":"chambre_froide","gx":23.5,"gy":23.4,"w":3.8,"d":3.6,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"🧊 Ch. Froide","cat":"frais","badgeBg":"rgba(14,74,117,0.92)","boxColor":"","rot":0},{"id":"obj_11","type":"chambre_froide","gx":23.5,"gy":32.2,"w":3.8,"d":3.6,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"❄️ Frigos Frais","cat":"frais","badgeBg":"rgba(14,74,117,0.92)","boxColor":"","rot":0},{"id":"obj_12","type":"boulangerie","gx":24.1,"gy":41.3,"w":4.2,"d":4.2,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"🥖 BOULANGERIE","cat":"trad_boulangerie","badgeBg":"#92400e","boxColor":"","rot":0},{"id":"obj_13","type":"room_box","gx":21.2,"gy":52.0,"w":14.8,"d":15.6,"gz":0,"h":20,"scale":1.0,"flipX":false,"label":"🏢 Local indépendant","cat":"general","badgeBg":"rgba(15,23,42,0.9)","boxColor":"#475569","rot":0},{"id":"obj_14","type":"boucherie","gx":34.8,"gy":5.2,"w":4.8,"d":3.2,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"🥩 BOUCHERIE","cat":"trad_boucherie","badgeBg":"#991b1b","boxColor":"","rot":0},{"id":"obj_15","type":"poissonnerie","gx":45.8,"gy":5.3,"w":5.2,"d":3.4,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"🐟 POISSONNERIE","cat":"trad_poissonnerie","badgeBg":"#1d4ed8","boxColor":"","rot":0},{"id":"obj_16","type":"charcuterie_fromagerie","gx":56.8,"gy":5.2,"w":4.8,"d":3.2,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"🧀 CHARCUT. & FROM.","cat":"trad_charcuterie","badgeBg":"#854d0e","boxColor":"","rot":0},{"id":"obj_17","type":"primeur","gx":35.2,"gy":16.7,"w":1.6,"d":2.2,"gz":0,"h":12,"scale":1.0,"flipX":true,"label":"","cat":"fruits_legumes","badgeBg":"","boxColor":"","rot":1},{"id":"obj_18","type":"primeur","gx":35.2,"gy":24.7,"w":1.6,"d":2.2,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"","cat":"fruits_legumes","badgeBg":"","boxColor":"","rot":0},{"id":"obj_19","type":"primeur","gx":40.7,"gy":16.7,"w":2.2,"d":2.2,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"","cat":"fruits_legumes","badgeBg":"","boxColor":"","rot":0},{"id":"obj_20","type":"primeur","gx":48.5,"gy":16.7,"w":2.2,"d":2.2,"gz":0,"h":12,"scale":1.0,"flipX":true,"label":"🍎 Fruits & Légumes","cat":"fruits_legumes","badgeBg":"rgba(22,101,52,0.92)","boxColor":"","rot":1},{"id":"obj_21","type":"primeur","gx":40.7,"gy":24.7,"w":2.2,"d":2.2,"gz":0,"h":12,"scale":1.0,"flipX":true,"label":"","cat":"fruits_legumes","badgeBg":"","boxColor":"","rot":1},{"id":"obj_22","type":"primeur","gx":48.5,"gy":24.7,"w":2.2,"d":2.2,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"","cat":"fruits_legumes","badgeBg":"","boxColor":"","rot":0},{"id":"obj_23","type":"frigo_frais","gx":65.0,"gy":12.7,"w":1.2,"d":4.6,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"❄️ Frais / Crèmerie","cat":"frais","badgeBg":"rgba(2,132,199,0.92)","boxColor":"","rot":0},{"id":"obj_24","type":"frigo_frais","gx":69.4,"gy":12.7,"w":1.2,"d":4.6,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"","cat":"frais","badgeBg":"","boxColor":"","rot":0},{"id":"obj_25","type":"surgeles","gx":74.9,"gy":13.0,"w":2.6,"d":4.4,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"🧊 Surgelés","cat":"frais","badgeBg":"rgba(3,105,161,0.92)","boxColor":"","rot":0},{"id":"obj_26","type":"gondole_v","gx":55.17,"gy":25.2,"w":0.74,"d":4.8,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"","cat":"epicerie","badgeBg":"","boxColor":"","rot":0},{"id":"obj_27","type":"gondole_v","gx":59.57,"gy":25.2,"w":0.74,"d":4.8,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"","cat":"epicerie","badgeBg":"","boxColor":"","rot":0},{"id":"obj_28","type":"gondole_v","gx":63.97,"gy":25.2,"w":0.74,"d":4.8,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"","cat":"epicerie","badgeBg":"","boxColor":"","rot":0},{"id":"obj_29","type":"gondole_v","gx":68.37,"gy":25.2,"w":0.74,"d":4.8,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"","cat":"hygiene","badgeBg":"","boxColor":"","rot":0},{"id":"obj_30","type":"gondole_v","gx":72.77,"gy":25.2,"w":0.74,"d":4.8,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"","cat":"hygiene","badgeBg":"","boxColor":"","rot":0},{"id":"obj_31","type":"gondole_v","gx":77.17,"gy":25.2,"w":0.74,"d":4.8,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"","cat":"hygiene","badgeBg":"","boxColor":"","rot":0},{"id":"obj_32","type":"gondole_v","gx":37.57,"gy":39.1,"w":0.74,"d":4.6,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"","cat":"epicerie","badgeBg":"","boxColor":"","rot":0},{"id":"obj_33","type":"gondole_v","gx":41.97,"gy":39.1,"w":0.74,"d":4.6,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"","cat":"epicerie","badgeBg":"","boxColor":"","rot":0},{"id":"obj_34","type":"gondole_v","gx":46.37,"gy":39.1,"w":0.74,"d":4.6,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"","cat":"epicerie","badgeBg":"","boxColor":"","rot":0},{"id":"obj_35","type":"gondole_v","gx":50.77,"gy":39.1,"w":0.74,"d":4.6,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"","cat":"epicerie","badgeBg":"","boxColor":"","rot":0},{"id":"obj_36","type":"gondole_v","gx":55.17,"gy":39.1,"w":0.74,"d":4.6,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"","cat":"epicerie","badgeBg":"","boxColor":"","rot":0},{"id":"obj_37","type":"gondole_v","gx":59.57,"gy":39.1,"w":0.74,"d":4.6,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"","cat":"epicerie","badgeBg":"","boxColor":"","rot":0},{"id":"obj_38","type":"gondole_v","gx":63.97,"gy":39.1,"w":0.74,"d":4.6,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"","cat":"epicerie","badgeBg":"","boxColor":"","rot":0},{"id":"obj_39","type":"gondole_v","gx":68.37,"gy":39.1,"w":0.74,"d":4.6,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"","cat":"epicerie","badgeBg":"","boxColor":"","rot":0},{"id":"obj_40","type":"gondole_v","gx":72.77,"gy":39.1,"w":0.74,"d":4.6,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"","cat":"epicerie","badgeBg":"","boxColor":"","rot":0},{"id":"obj_41","type":"gondole_v","gx":77.17,"gy":39.1,"w":0.74,"d":4.6,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"","cat":"epicerie","badgeBg":"","boxColor":"","rot":0},{"id":"obj_42","type":"cave_vins","gx":87.4,"gy":10.6,"w":4.4,"d":4.4,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"🍷 Cave à Vins","cat":"alcool","badgeBg":"rgba(124,58,237,0.92)","boxColor":"","rot":0},{"id":"obj_43","type":"gondole_h","gx":86.9,"gy":20.37,"w":4.2,"d":0.74,"gz":0,"h":12,"scale":1.0,"flipX":true,"label":"","cat":"alcool","badgeBg":"","boxColor":"","rot":1},{"id":"obj_44","type":"gondole_h","gx":86.9,"gy":24.77,"w":4.2,"d":0.74,"gz":0,"h":12,"scale":1.0,"flipX":true,"label":"","cat":"alcool","badgeBg":"","boxColor":"","rot":1},{"id":"obj_45","type":"gondole_h","gx":86.9,"gy":29.17,"w":4.2,"d":0.74,"gz":0,"h":12,"scale":1.0,"flipX":true,"label":"","cat":"alcool","badgeBg":"","boxColor":"","rot":1},{"id":"obj_46","type":"gondole_h","gx":86.9,"gy":33.57,"w":4.2,"d":0.74,"gz":0,"h":12,"scale":1.0,"flipX":true,"label":"","cat":"bazar","badgeBg":"","boxColor":"","rot":1},{"id":"obj_47","type":"gondole_h","gx":86.9,"gy":37.97,"w":4.2,"d":0.74,"gz":0,"h":12,"scale":1.0,"flipX":true,"label":"","cat":"bazar","badgeBg":"","boxColor":"","rot":1},{"id":"obj_48","type":"gondole_h","gx":86.9,"gy":42.37,"w":4.2,"d":0.74,"gz":0,"h":12,"scale":1.0,"flipX":true,"label":"","cat":"bazar","badgeBg":"","boxColor":"","rot":1},{"id":"obj_49","type":"gondole_h","gx":86.9,"gy":46.77,"w":4.2,"d":0.74,"gz":0,"h":12,"scale":1.0,"flipX":true,"label":"","cat":"bazar","badgeBg":"","boxColor":"","rot":1},{"id":"obj_50","type":"caisse","gx":39.35,"gy":51.85,"w":1.1,"d":2.1,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"","cat":"caisses","badgeBg":"","boxColor":"","rot":0},{"id":"obj_51","type":"caisse","gx":44.35,"gy":51.85,"w":1.1,"d":2.1,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"","cat":"caisses","badgeBg":"","boxColor":"","rot":0},{"id":"obj_52","type":"caisse","gx":49.35,"gy":51.85,"w":1.1,"d":2.1,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"","cat":"caisses","badgeBg":"","boxColor":"","rot":0},{"id":"obj_53","type":"caisse","gx":54.35,"gy":51.85,"w":1.1,"d":2.1,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"","cat":"caisses","badgeBg":"","boxColor":"","rot":0},{"id":"obj_54","type":"caisse","gx":59.35,"gy":51.85,"w":1.1,"d":2.1,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"","cat":"caisses","badgeBg":"","boxColor":"","rot":0},{"id":"obj_55","type":"caisse","gx":64.35,"gy":51.85,"w":1.1,"d":2.1,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"","cat":"caisses","badgeBg":"","boxColor":"","rot":0},{"id":"obj_56","type":"caisses_rapides","gx":70.4,"gy":51.2,"w":4.4,"d":3.6,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"⚡ Caisses Libre-Service","cat":"caisses","badgeBg":"rgba(30,41,59,0.92)","boxColor":"","rot":0},{"id":"obj_57","type":"promo_traiteur","gx":40.8,"gy":62.6,"w":3.2,"d":2.8,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"🎉 Promo & U Traiteur","cat":"general","badgeBg":"rgba(185,28,28,0.92)","boxColor":"","rot":0},{"id":"obj_58","type":"zone_restau","gx":51.4,"gy":62.4,"w":5.2,"d":3.2,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"🍽️ Espace Restauration","cat":"general","badgeBg":"rgba(146,64,14,0.92)","boxColor":"","rot":0},{"id":"obj_59","type":"zone_drive","gx":64.9,"gy":62.4,"w":4.2,"d":3.2,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"🚚 Zone Prépa Drive","cat":"drive","badgeBg":"rgba(5,150,105,0.95)","boxColor":"","rot":0},{"id":"obj_60","type":"room_box","gx":73.4,"gy":63.0,"w":2.0,"d":2.0,"gz":0,"h":11,"scale":1.0,"flipX":false,"label":"⚡ Transfo","cat":"general","badgeBg":"rgba(113,63,18,0.92)","boxColor":"#b45309","rot":0},{"id":"obj_61","type":"accueil_talange","gx":80.1,"gy":53.0,"w":3.4,"d":2.8,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"💁 Accueil U Talange","cat":"general","badgeBg":"rgba(2,132,199,0.95)","boxColor":"","rot":0},{"id":"obj_62","type":"caddies","gx":90.8,"gy":59.3,"w":2.0,"d":2.6,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"","cat":"general","badgeBg":"","boxColor":"","rot":0},{"id":"obj_63","type":"entree_super_u","gx":84.2,"gy":65.8,"w":4.4,"d":2.0,"gz":0,"h":12,"scale":1.0,"flipX":false,"label":"","cat":"general","badgeBg":"","boxColor":"","rot":0},{"id":"obj_64","type":"porte_rideau","gx":18.2,"gy":11.2,"w":2.2,"d":3.4,"gz":0,"h":14,"scale":1.0,"flipX":false,"label":"🚪 Porte Rideau","cat":"reserve","badgeBg":"rgba(30,58,138,0.92)","boxColor":"","rot":0},{"id":"obj_65","type":"compacteur_plastique","gx":3.2,"gy":10.8,"w":2.2,"d":2.2,"gz":0,"h":14,"scale":1.0,"flipX":false,"label":"♻️ Balle à Plastique","cat":"reserve","badgeBg":"rgba(21,128,61,0.92)","boxColor":"","rot":0}]};
+  const SPRITE_KEYS = ["abri_fumeur", "abri_fumeur_back", "accueil", "accueil_talange", "accueil_talange_back", "boucherie", "boucherie_back", "boucherie_droite", "boucherie_droite_back", "boulangerie", "boulangerie_back", "caddies", "caddies_back", "caisse", "caisse_back", "caisses_rapides", "caisses_rapides_back", "cave_vins", "cave_vins_back", "chambre_froide", "chambre_froide_back", "charcuterie_fromagerie", "charcuterie_fromagerie_back", "charpente", "client_femme", "client_femme_back", "client_homme", "client_homme_back", "compacteur_plastique", "compacteur_plastique_back", "employe_rayon", "employe_rayon_back", "entree_super_u", "entree_super_u_back", "frigo_frais", "frigo_frais_back", "gondole", "gondole_3x", "gondole_3x_back", "gondole_4x", "gondole_4x_back", "gondole_back", "manu_bricoleur", "manu_bricoleur_back", "menage_bazar", "menage_bazar_back", "mur_ardoise", "mur_ardoise_back", "poissonnerie", "poissonnerie_back", "poissonnerie_simple", "poissonnerie_simple_back", "porte_rideau", "porte_rideau_back", "primeur", "primeur_back", "promo_traiteur", "promo_traiteur_back", "quai_chargement", "quai_chargement_back", "reserve_rack", "reserve_rack_back", "sol_carrelage", "sol_travertin", "surgeles", "surgeles_back", "vestiaires", "vestiaires_back", "water_tank", "zone_drive", "zone_drive_back", "zone_restau", "zone_restau_back"];
+  const SPRITE_CFG = {
+    primeur:                { wMul: 40, wAdd: 40, ay: 0.73, bz: 24, sh: 10 },
+    boucherie:              { wMul: 32, wAdd: 56, ay: 0.78, bz: 36, sh: 18 },
+    boucherie_droite:       { wMul: 32, wAdd: 56, ay: 0.78, bz: 36, sh: 18 },
+    poissonnerie:           { wMul: 32, wAdd: 58, ay: 0.76, bz: 36, sh: 18 },
+    poissonnerie_simple:    { wMul: 32, wAdd: 56, ay: 0.76, bz: 36, sh: 18 },
+    boulangerie:            { wMul: 34, wAdd: 54, ay: 0.76, bz: 34, sh: 16 },
+    charcuterie_fromagerie: { wMul: 34, wAdd: 54, ay: 0.74, bz: 32, sh: 14 },
+    frigo_frais:            { wMul: 30, wAdd: 36, ay: 0.75, bz: 30, sh: 18 },
+    surgeles:               { wMul: 34, wAdd: 44, ay: 0.74, bz: 28, sh: 12 },
+    cave_vins:              { wMul: 34, wAdd: 52, ay: 0.76, bz: 34, sh: 16 },
+    chambre_froide:         { wMul: 34, wAdd: 44, ay: 0.76, bz: 30, sh: 18 },
+    reserve_rack:           { wMul: 36, wAdd: 46, ay: 0.75, bz: 32, sh: 18 },
+    quai_chargement:        { wMul: 36, wAdd: 50, ay: 0.76, bz: 34, sh: 18 },
+    abri_fumeur:            { wMul: 34, wAdd: 42, ay: 0.76, bz: 30, sh: 14 },
+    zone_drive:             { wMul: 36, wAdd: 52, ay: 0.74, bz: 28, sh: 12 },
+    vestiaires:             { wMul: 32, wAdd: 42, ay: 0.75, bz: 34, sh: 18 },
+    menage_bazar:           { wMul: 34, wAdd: 44, ay: 0.75, bz: 28, sh: 14 },
+    accueil_talange:        { wMul: 38, wAdd: 56, ay: 0.76, bz: 38, sh: 20 },
+    accueil:                { wMul: 0,  wAdd: 150,ay: 0.72, bz: 26, sh: 10 },
+    zone_restau:            { wMul: 36, wAdd: 56, ay: 0.72, bz: 28, sh: 10 },
+    promo_traiteur:         { wMul: 36, wAdd: 46, ay: 0.75, bz: 28, sh: 12 },
+    caisses_rapides:        { wMul: 30, wAdd: 60, ay: 0.74, bz: 36, sh: 16 },
+    porte_rideau:           { wMul: 32, wAdd: 60, ay: 0.80, bz: 38, sh: 16 },
+    compacteur_plastique:   { wMul: 30, wAdd: 66, ay: 0.80, bz: 36, sh: 16 },
+    caddies:                { wMul: 0,  wAdd: 148,ay: 0.74, bz: 24, sh: 10 },
+    entree_super_u:         { wMul: 0,  wAdd: 185,ay: 0.78, bz: 36, sh: 22 },
+    water_tank:             { wMul: 34, wAdd: 46, ay: 0.76, bz: 34, sh: 18 },
+    gondole_3x:             { wMul: 0,  wAdd: 284,ay: 0.66, bz: 28, sh: 16 },
+    gondole_4x:             { wMul: 0,  wAdd: 345,ay: 0.65, bz: 28, sh: 16 },
+    mur_ardoise:            { wMul: 34, wAdd: 46, ay: 0.76, bz: 34, sh: 18 }
+  };
+
+  const CATALOG = [
+    { cat: '🆕 Nouveautés v23', items: [
+      { type: 'caisses_rapides', name: 'Caisses Libre-Service (4)', sprite: 'caisses_rapides', w: 4.4, d: 3.6, label: '⚡ Caisses Libre-Service', catId: 'caisses', isNew: true },
+      { type: 'porte_rideau', name: 'Porte Rideau Rapide', sprite: 'porte_rideau', w: 2.2, d: 3.4, label: '🚪 Porte Rideau', catId: 'reserve', isNew: true },
+      { type: 'compacteur_plastique', name: 'Balle à Plastique', sprite: 'compacteur_plastique', w: 2.2, d: 2.2, label: '♻️ Balle à Plastique', catId: 'reserve', isNew: true }
+    ]},
+    { cat: '📦 Gondoles & Rayons', items: [
+      { type: 'gondole_v', name: 'Gondole Verticale', sprite: 'gondole', w: 0.74, d: 4.8, rot: 0, catId: 'epicerie' },
+      { type: 'gondole_h', name: 'Gondole Horizontale', sprite: 'gondole', w: 4.2, d: 0.74, rot: 1, catId: 'epicerie' },
+      { type: 'gondole_3x', name: 'Gondole 3x', sprite: 'gondole_3x', w: 0.9, d: 10.0, rot: 0, catId: 'epicerie' },
+      { type: 'gondole_4x', name: 'Gondole 4x', sprite: 'gondole_4x', w: 0.9, d: 12.2, rot: 0, catId: 'epicerie' },
+      { type: 'cave_vins', name: 'Cave à Vins', sprite: 'cave_vins', w: 4.4, d: 4.4, label: '🍷 Cave à Vins', catId: 'alcool' },
+      { type: 'menage_bazar', name: 'Ménage & Bazar', sprite: 'menage_bazar', w: 3.8, d: 3.6, label: '🧹 Bazar', catId: 'bazar' }
+    ]},
+    { cat: '🥩 Frais & Métiers Trad', items: [
+      { type: 'primeur', name: 'Étal Primeur', sprite: 'primeur', w: 2.2, d: 2.2, label: '🍎 Fruits & Légumes', catId: 'fruits_legumes' },
+      { type: 'boucherie', name: 'Boucherie', sprite: 'boucherie', w: 4.8, d: 3.2, label: '🥩 BOUCHERIE', catId: 'trad_boucherie' },
+      { type: 'boucherie_droite', name: 'Boucherie Droite', sprite: 'boucherie_droite', w: 4.8, d: 3.2, label: '🥩 BOUCHERIE', catId: 'trad_boucherie' },
+      { type: 'poissonnerie', name: 'Poissonnerie', sprite: 'poissonnerie', w: 5.2, d: 3.4, label: '🐟 POISSONNERIE', catId: 'trad_poissonnerie' },
+      { type: 'poissonnerie_simple', name: 'Poissonnerie Simple', sprite: 'poissonnerie_simple', w: 4.6, d: 3.2, label: '🐟 POISSONNERIE', catId: 'trad_poissonnerie' },
+      { type: 'charcuterie_fromagerie', name: 'Charcut. & From.', sprite: 'charcuterie_fromagerie', w: 4.8, d: 3.2, label: '🧀 CHARCUT. & FROM.', catId: 'trad_fromagerie' },
+      { type: 'boulangerie', name: 'Boulangerie', sprite: 'boulangerie', w: 4.2, d: 4.2, label: '🥖 BOULANGERIE', catId: 'trad_boulangerie' },
+      { type: 'frigo_frais', name: 'Frigo Frais', sprite: 'frigo_frais', w: 1.2, d: 4.6, label: '❄️ Frais', catId: 'frais' },
+      { type: 'surgeles', name: 'Surgelés', sprite: 'surgeles', w: 2.6, d: 4.4, label: '🧊 Surgelés', catId: 'frais' }
+    ]},
+    { cat: '🛒 Caisses, Accueil & Galerie', items: [
+      { type: 'caisse', name: 'Caisse Classique', sprite: 'caisse', w: 1.5, d: 2.6, catId: 'caisses' },
+      { type: 'accueil_talange', name: 'Accueil U Talange', sprite: 'accueil_talange', w: 3.4, d: 2.8, label: '💁 Accueil U', catId: 'general' },
+      { type: 'accueil', name: 'Petit Accueil', sprite: 'accueil', w: 2.4, d: 2.0, label: '💁 Accueil', catId: 'general' },
+      { type: 'entree_super_u', name: 'Entrée Super U', sprite: 'entree_super_u', w: 4.4, d: 2.0, catId: 'general' },
+      { type: 'caddies', name: 'Parc Caddies', sprite: 'caddies', w: 2.0, d: 2.6, catId: 'general' },
+      { type: 'promo_traiteur', name: 'Promo & Traiteur', sprite: 'promo_traiteur', w: 3.2, d: 2.8, label: '🎉 Promo & Traiteur', catId: 'general' },
+      { type: 'zone_restau', name: 'Restauration', sprite: 'zone_restau', w: 5.2, d: 3.2, label: '🍽️ Restauration', catId: 'general' },
+      { type: 'zone_drive', name: 'Zone Prépa Drive', sprite: 'zone_drive', w: 4.2, d: 3.2, label: '🚚 Zone Drive', catId: 'drive' }
+    ]},
+    { cat: '🚛 Réserve & Technique', items: [
+      { type: 'quai_chargement', name: 'Quai Chargement', sprite: 'quai_chargement', w: 4.4, d: 3.8, label: '🚛 Quai', catId: 'reserve' },
+      { type: 'reserve_rack', name: 'Rack Réserve', sprite: 'reserve_rack', w: 4.2, d: 3.8, label: '📦 Réserve', catId: 'reserve' },
+      { type: 'chambre_froide', name: 'Chambre Froide', sprite: 'chambre_froide', w: 3.8, d: 3.4, label: '❄️ Ch. Froide', catId: 'frais' },
+      { type: 'vestiaires', name: 'Vestiaires', sprite: 'vestiaires', w: 6.2, d: 5.8, label: '☕ Vestiaires', catId: 'employes_space' },
+      { type: 'abri_fumeur', name: 'Abri Fumeur', sprite: 'abri_fumeur', w: 4.0, d: 3.6, label: '🚬 Fumeur', catId: 'employes_space' },
+      { type: 'water_tank', name: 'Réserve d\'Eau', sprite: 'water_tank', w: 2.6, d: 2.6, label: '💧 Eau', catId: 'general' },
+      { type: 'mur_ardoise', name: 'Mur Ardoise', sprite: 'mur_ardoise', w: 2.4, d: 1.0, catId: 'general' },
+      { type: 'room_box', name: 'Bloc / Local 3D', sprite: '', w: 4.0, d: 4.0, h: 16, label: '🏢 Local', catId: 'general', boxColor: '#475569' },
+      { type: 'charpente', name: 'Charpente Plafond', sprite: 'charpente', w: 6.0, d: 6.0, gz: 30, catId: 'general' }
+    ]},
+    { cat: '🧍 Personnages Décor', items: [
+      { type: 'decor_employe', name: 'Employé', sprite: 'employe_rayon', w: 1.0, d: 1.0, catId: 'general' },
+      { type: 'decor_manu', name: 'Manu Bricoleur', sprite: 'manu_bricoleur', w: 1.0, d: 1.0, catId: 'general' },
+      { type: 'decor_client_h', name: 'Client Homme', sprite: 'client_homme', w: 1.0, d: 1.0, catId: 'general' },
+      { type: 'decor_client_f', name: 'Client Femme', sprite: 'client_femme', w: 1.0, d: 1.0, catId: 'general' }
+    ]}
+  ];
+
+  // STATE
+  let layout = loadSavedLayout();
+  let history = [];
+  let redoStack = [];
+  let activeLayer = 'objects'; // 'objects' | 'floors' | 'walls'
+  let placingDef = null;       // catalog item selected for placement
+  let selected = null;         // { layer, id }
+  let showGrid = true;
+  let showCollisions = false;
+  let showBadges = true;
+  let snapStep = 0.5;
+
+  // CAMERA
+  const canvas = document.getElementById('mapCanvas');
+  const ctx = canvas.getContext('2d');
+  let width = 800, height = 600, dpr = 1;
+  let camX = 0, camY = -420, zoom = 0.40;
+
+  // SPRITES
+  const SPRITES = {};
+  let loadedCount = 0;
+
+  function loadDefaultSprites() {
+    loadedCount = 0;
+    SPRITE_KEYS.forEach(key => {
+      const im = new Image();
+      im.onload = () => { loadedCount++; updateSpriteCounter(); render(); };
+      im.src = 'assets/sprites/' + key + '.webp';
+      SPRITES[key] = im;
+    });
+  }
+  function isSpriteReady(key) {
+    const im = SPRITES[key];
+    return !!(im && im.complete && im.naturalWidth > 0);
+  }
+  function updateSpriteCounter() {
+    document.getElementById('stSprites').textContent = `${loadedCount}/${SPRITE_KEYS.length}`;
+  }
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function loadSavedLayout() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.map && parsed.objects) return parsed;
+      }
+    } catch (e) {}
+    return clone(DEFAULT_LAYOUT);
+  }
+  function saveLocal() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(layout)); } catch (e) {}
+  }
+  function pushHistory() {
+    history.push(clone(layout));
+    if (history.length > 50) history.shift();
+    redoStack = [];
+    saveLocal();
+    updateCounters();
+  }
+  function undo() {
+    if (!history.length) return;
+    redoStack.push(clone(layout));
+    layout = history.pop();
+    selected = null;
+    saveLocal();
+    renderInspector();
+    updateCounters();
+    toast('↩️ Annulé');
+  }
+  function redo() {
+    if (!redoStack.length) return;
+    history.push(clone(layout));
+    layout = redoStack.pop();
+    selected = null;
+    saveLocal();
+    renderInspector();
+    updateCounters();
+    toast('↪️ Rétabli');
+  }
+
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._tm);
+    t._tm = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // ISO MATH
+  function gridToWorld(gx, gy, gz) {
+    return { x: (gx - gy) * (TW * 0.5), y: (gx + gy) * (TH * 0.5) - (gz || 0) };
+  }
+  function iso(gx, gy, gz) {
+    const w = gridToWorld(gx, gy, gz);
+    return { x: width * 0.5 + (w.x + camX) * zoom, y: height * 0.5 + (w.y + camY) * zoom };
+  }
+  function screenToGrid(sx, sy) {
+    const wx = (sx - width * 0.5) / zoom - camX;
+    const wy = (sy - height * 0.5) / zoom - camY;
+    return {
+      gx: (wx / (TW * 0.5) + wy / (TH * 0.5)) * 0.5,
+      gy: (wy / (TH * 0.5) - wx / (TW * 0.5)) * 0.5
+    };
+  }
+  function snap(v) {
+    if (!snapStep) return Math.round(v * 100) / 100;
+    return Math.round(v / snapStep) * snapStep;
+  }
+
+  function focusPreset(key) {
+    const presets = {
+      magasin: { gx: layout.map.w * 0.58, gy: layout.map.h * 0.50, zoom: 0.44 },
+      caisses: { gx: layout.map.w * 0.60, gy: layout.map.h * 0.78, zoom: 0.60 },
+      frais:   { gx: layout.map.w * 0.48, gy: layout.map.h * 0.28, zoom: 0.58 },
+      rayons:  { gx: layout.map.w * 0.85, gy: layout.map.h * 0.45, zoom: 0.56 },
+      reserve: { gx: layout.map.w * 0.18, gy: layout.map.h * 0.28, zoom: 0.56 },
+      global:  { gx: layout.map.w * 0.50, gy: layout.map.h * 0.52, zoom: 0.22 }
+    };
+    const p = presets[key] || presets.magasin;
+    const w = gridToWorld(p.gx, p.gy, 0);
+    camX = -w.x; camY = -w.y; zoom = p.zoom;
+    document.getElementById('stZoom').textContent = Math.round(zoom * 100) + '%';
+    render();
+  }
+
+  // DRAWING HELPERS (exact match with isoRenderer.js v23)
+  function drawIsoQuad(gx, gy, w, d, z, fill, stroke, lineW) {
+    const p0 = iso(gx, gy, z), p1 = iso(gx + w, gy, z), p2 = iso(gx + w, gy + d, z), p3 = iso(gx, gy + d, z);
+    ctx.beginPath();
+    ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(p3.x, p3.y);
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = (lineW || 0.8) * Math.max(0.6, zoom); ctx.stroke(); }
+  }
+  function drawSoftShadow(gx, gy, w, d, h) {
+    const sx = Math.min(0.85, h * 0.016), sy = Math.min(0.72, h * 0.013);
+    drawIsoQuad(gx - sx * 0.15, gy + sy * 0.25, w + sx * 0.45, d + sy * 0.35, 0.12, 'rgba(38, 25, 14, 0.14)');
+  }
+  function drawIsoBox(gx, gy, w, d, z0, h, topCol, leftCol, rightCol, strokeCol, castShadow) {
+    if (castShadow) drawSoftShadow(gx, gy, w, d, h);
+    const p0 = iso(gx, gy, z0), p1 = iso(gx + w, gy, z0), p2 = iso(gx + w, gy + d, z0), p3 = iso(gx, gy + d, z0);
+    const t0 = iso(gx, gy, z0 + h), t1 = iso(gx + w, gy, z0 + h), t2 = iso(gx + w, gy + d, z0 + h), t3 = iso(gx, gy + d, z0 + h);
+    ctx.beginPath(); ctx.moveTo(p3.x, p3.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(t2.x, t2.y); ctx.lineTo(t3.x, t3.y); ctx.closePath();
+    ctx.fillStyle = leftCol; ctx.fill();
+    if (strokeCol) { ctx.strokeStyle = strokeCol; ctx.lineWidth = 0.65 * Math.max(0.6, zoom); ctx.stroke(); }
+    ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(t2.x, t2.y); ctx.lineTo(t1.x, t1.y); ctx.closePath();
+    ctx.fillStyle = rightCol; ctx.fill();
+    if (strokeCol) { ctx.strokeStyle = strokeCol; ctx.lineWidth = 0.65 * Math.max(0.6, zoom); ctx.stroke(); }
+    ctx.beginPath(); ctx.moveTo(t0.x, t0.y); ctx.lineTo(t1.x, t1.y); ctx.lineTo(t2.x, t2.y); ctx.lineTo(t3.x, t3.y); ctx.closePath();
+    ctx.fillStyle = topCol; ctx.fill();
+    if (strokeCol) { ctx.strokeStyle = strokeCol; ctx.lineWidth = 0.65 * Math.max(0.6, zoom); ctx.stroke(); }
+  }
+  function drawZoneBadge(gx, gy, z, text, bg, fg) {
+    if (!showBadges || !text || zoom < 0.14) return;
+    const p = iso(gx, gy, z);
+    const s = Math.max(0.65, zoom);
+    ctx.font = '900 ' + Math.max(8, Math.round(9.5 * s)) + 'px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    const tw = ctx.measureText(text).width + 11 * s;
+    ctx.fillStyle = bg || 'rgba(18, 28, 44, 0.86)';
+    ctx.beginPath(); ctx.roundRect(p.x - tw * 0.5, p.y - 8.5 * s, tw, 13.5 * s, 5 * s); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.24)'; ctx.lineWidth = 0.8 * s; ctx.stroke();
+    ctx.fillStyle = fg || '#ffffff';
+    ctx.fillText(text, p.x, p.y + 1.5 * s);
+  }
+  function resolveDirectionalSprite(baseKey, rot) {
+    const r = ((rot || 0) % 4 + 4) % 4;
+    const wantBack = (r === 2 || r === 3);
+    const flipX = (r === 1 || r === 3);
+    const backKey = baseKey + '_back';
+    const key = (wantBack && isSpriteReady(backKey)) ? backKey : baseKey;
+    return { key, flipX };
+  }
+  function drawSprite(key, gx, gy, gz, worldWidth, flipX, anchorX, anchorY, scaleY) {
+    if (!isSpriteReady(key)) return false;
+    const im = SPRITES[key];
+    const p = iso(gx, gy, gz || 0);
+    const dw = worldWidth * zoom;
+    const dh = dw * (im.naturalHeight / im.naturalWidth) * (scaleY || 1);
+    const ax = anchorX !== undefined ? anchorX : 0.5;
+    const ay = anchorY !== undefined ? anchorY : 0.80;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    if (flipX) ctx.scale(-1, 1);
+    ctx.drawImage(im, -dw * ax, -dh * ay, dw, dh);
+    ctx.restore();
+    return true;
+  }
+  function drawSpriteByHeight(key, gx, gy, gz, worldHeight, flipX, anchorX, anchorY) {
+    if (!isSpriteReady(key)) return false;
+    const im = SPRITES[key];
+    const p = iso(gx, gy, gz || 0);
+    const dh = worldHeight * zoom;
+    const dw = dh * (im.naturalWidth / im.naturalHeight);
+    const ax = anchorX !== undefined ? anchorX : 0.5;
+    const ay = anchorY !== undefined ? anchorY : 0.90;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    if (flipX) ctx.scale(-1, 1);
+    ctx.drawImage(im, -dw * ax, -dh * ay, dw, dh);
+    ctx.restore();
+    return true;
+  }
+
+  function drawObject(obj, isSel) {
+    const cx = obj.gx + obj.w * 0.5;
+    const cy = obj.gy + obj.d * 0.5;
+    const sc = obj.scale || 1;
+    const span = Math.max(obj.w, obj.d);
+    const t = obj.type;
+    const rot = obj.rot !== undefined ? obj.rot : (obj.flipX ? 1 : 0);
+
+    if (isSel) {
+      drawIsoQuad(obj.gx - 0.15, obj.gy - 0.15, obj.w + 0.3, obj.d + 0.3, 0.3, 'rgba(245, 185, 53, 0.28)', '#f5b935', 2.4);
+    }
+
+    if (t === 'gondole_v' || t === 'gondole_h') {
+      drawSoftShadow(obj.gx, obj.gy, obj.w, obj.d, 16);
+      const ds = resolveDirectionalSprite('gondole', rot);
+      if (!drawSprite(ds.key, cx, cy, obj.gz || 0, (span * 24.5 + 14) * sc, ds.flipX, 0.5, 0.73, 1)) {
+        drawIsoBox(obj.gx, obj.gy, obj.w, obj.d, obj.gz || 0, 16, '#475569', '#334155', '#1e293b', '#94a3b8', false);
+      }
+      if (obj.label) drawZoneBadge(cx, cy, 24, obj.label, obj.badgeBg);
+    } else if (t === 'caisse') {
+      drawSoftShadow(obj.gx, obj.gy, obj.w, obj.d, 10);
+      const ds = resolveDirectionalSprite('caisse', rot);
+      if (!drawSprite(ds.key, cx, cy, obj.gz || 0, 132 * sc, ds.flipX, 0.5, 0.78, 1)) {
+        drawIsoBox(obj.gx, obj.gy, obj.w, obj.d, obj.gz || 0, 9, '#e2e8f0', '#334155', '#1e293b', '#0f172a', false);
+      }
+    } else if (SPRITE_CFG[t]) {
+      const cfg = SPRITE_CFG[t];
+      drawSoftShadow(obj.gx, obj.gy, obj.w, obj.d, cfg.sh);
+      const ds = resolveDirectionalSprite(t, rot);
+      const wWorld = (span * cfg.wMul + cfg.wAdd) * sc;
+      if (!drawSprite(ds.key, cx, cy, obj.gz || 0, wWorld, ds.flipX, 0.5, cfg.ay, 1)) {
+        drawIsoBox(obj.gx, obj.gy, obj.w, obj.d, obj.gz || 0, cfg.sh, '#e2e8f0', '#64748b', '#334155', '#1e293b', false);
+      }
+      if (obj.label) drawZoneBadge(cx, cy, cfg.bz, obj.label, obj.badgeBg);
+    } else if (t === 'room_box') {
+      const c = obj.boxColor || '#475569';
+      drawIsoBox(obj.gx, obj.gy, obj.w, obj.d, obj.gz || 0, obj.h || 12, '#f5efe6', c, '#1e293b', 'rgba(15,23,42,0.45)', true);
+      if (obj.label) drawZoneBadge(cx, cy, (obj.h || 12) + 5, obj.label, obj.badgeBg || 'rgba(18,28,44,0.88)');
+    } else if (t === 'decor_client_h' || t === 'decor_client_f' || t === 'decor_employe' || t === 'decor_manu') {
+      const baseKey = { decor_client_h: 'client_homme', decor_client_f: 'client_femme', decor_employe: 'employe_rayon', decor_manu: 'manu_bricoleur' }[t];
+      const worldH = { decor_client_h: 70, decor_client_f: 68, decor_employe: 72, decor_manu: 72 }[t];
+      const ds = resolveDirectionalSprite(baseKey, rot);
+      if (!drawSpriteByHeight(ds.key, cx, cy, obj.gz || 0, worldH * sc, ds.flipX, 0.5, 0.90)) {
+        drawIsoBox(obj.gx, obj.gy, obj.w, obj.d, obj.gz || 0, 14, '#fde047', '#ca8a04', '#854d0e', '#fff', false);
+      }
+      if (obj.label) drawZoneBadge(cx, cy, 56, obj.label, obj.badgeBg);
+    }
+  }
+
+  function render() {
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
+    bgGrad.addColorStop(0, '#132033'); bgGrad.addColorStop(0.5, '#1b2c44'); bgGrad.addColorStop(1, '#0e1726');
+    ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, width, height);
+
+    if (layout.map.showPlinth) {
+      drawIsoQuad(0, 0.8, layout.map.w + 0.6, layout.map.h + 0.4, -3.5, 'rgba(5, 10, 20, 0.45)');
+      drawIsoBox(0.4, 0.6, layout.map.w - 0.6, layout.map.h - 0.4, -2.8, 2.8, '#475569', '#334155', '#1e293b', '#64748b');
+    }
+
+    // Floors
+    layout.floors.forEach(fl => {
+      const isSel = selected && selected.layer === 'floors' && selected.id === fl.id;
+      drawIsoQuad(fl.gx, fl.gy, fl.w, fl.d, 0, fl.color || '#efe5d5', isSel ? '#f5b935' : (fl.stroke || '#b9a387'), isSel ? 2.8 : 1.2);
+      if (fl.style === 'carrelage' || fl.style === 'travertin') {
+        ctx.save();
+        const p0 = iso(fl.gx, fl.gy, 0), p1 = iso(fl.gx + fl.w, fl.gy, 0), p2 = iso(fl.gx + fl.w, fl.gy + fl.d, 0), p3 = iso(fl.gx, fl.gy + fl.d, 0);
+        ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(p3.x, p3.y); ctx.closePath(); ctx.clip();
+        const step = fl.style === 'carrelage' ? 1 : 2;
+        ctx.strokeStyle = 'rgba(138, 118, 94, 0.25)';
+        ctx.lineWidth = Math.max(0.5, 0.8 * zoom);
+        ctx.beginPath();
+        for (let gx = Math.floor(fl.gx); gx <= Math.ceil(fl.gx + fl.w); gx += step) {
+          const a = iso(gx, fl.gy, 0), b = iso(gx, fl.gy + fl.d, 0);
+          ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+        }
+        for (let gy = Math.floor(fl.gy); gy <= Math.ceil(fl.gy + fl.d); gy += step) {
+          const a = iso(fl.gx, gy, 0), b = iso(fl.gx + fl.w, gy, 0);
+          ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+    });
+
+    // Optional major grid
+    if (showGrid) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      for (let x = 0; x <= layout.map.w; x += 2) {
+        const a = iso(x, 0, 0.1), b = iso(x, layout.map.h, 0.1);
+        ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+      }
+      for (let y = 0; y <= layout.map.h; y += 2) {
+        const a = iso(0, y, 0.1), b = iso(layout.map.w, y, 0.1);
+        ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Walls
+    layout.walls.forEach(wl => {
+      const isSel = selected && selected.layer === 'walls' && selected.id === wl.id;
+      const stroke = isSel ? '#f5b935' : 'rgba(40,22,12,0.45)';
+      if (wl.style === 'brique') {
+        drawIsoBox(wl.gx, wl.gy, wl.w, wl.d, 0, wl.h || 10, '#e7dfd3', '#a64d36', '#7c3422', stroke);
+      } else {
+        drawIsoBox(wl.gx, wl.gy, wl.w, wl.d, 0, wl.h || 24, '#efe5d6', '#d8cab6', '#bfa98e', stroke);
+      }
+    });
+
+    // Collision overlay (exact match with v22/v23 OBSTACLES)
+    if (showCollisions) {
+      const pad = 0.42;
+      layout.walls.forEach(wl => drawIsoQuad(wl.gx - 0.38, wl.gy - 0.38, wl.w + 0.76, wl.d + 0.76, 0.25, 'rgba(239,68,68,0.28)', 'rgba(239,68,68,0.8)', 1.2));
+      layout.objects.forEach(o => {
+        if (o.type === 'charpente' || o.type === 'entree_super_u' || o.type === 'porte_rideau') {
+          drawIsoQuad(o.gx, o.gy, o.w, o.d, 0.25, 'rgba(34,197,94,0.24)', 'rgba(34,197,94,0.85)', 1.2);
+        } else {
+          drawIsoQuad(o.gx - pad, o.gy - pad, o.w + pad * 2, o.d + pad * 2, 0.25, 'rgba(239,68,68,0.24)', 'rgba(239,68,68,0.75)', 1.1);
+        }
+      });
+    }
+
+    // Depth-sorted Objects
+    const renderList = [];
+    const overhead = [];
+    layout.objects.forEach(obj => {
+      if (obj.type === 'charpente') overhead.push(obj);
+      else renderList.push({ depth: obj.gx + obj.w * 0.5 + obj.gy + obj.d * 0.5, obj });
+    });
+    renderList.sort((a, b) => a.depth - b.depth);
+    renderList.forEach(it => {
+      const isSel = selected && selected.layer === 'objects' && selected.id === it.obj.id;
+      drawObject(it.obj, isSel);
+    });
+    overhead.forEach(obj => {
+      drawSprite('charpente', obj.gx + obj.w * 0.5, obj.gy + obj.d * 0.5, obj.gz || 30, 225 * (obj.scale || 1), !!obj.flipX, 0.5, 0.45, 1.0);
+    });
+
+    // Placement ghost preview
+    if (placingDef && hoverGrid) {
+      const gx = snap(hoverGrid.gx - placingDef.w * 0.5);
+      const gy = snap(hoverGrid.gy - placingDef.d * 0.5);
+      ctx.save();
+      ctx.globalAlpha = 0.65;
+      drawIsoQuad(gx, gy, placingDef.w, placingDef.d, 0.4, 'rgba(34,197,94,0.3)', '#22c55e', 2);
+      drawObject({ ...placingDef, gx, gy, gz: placingDef.gz || 0, scale: 1, rot: placingDef.rot || 0 }, false);
+      ctx.restore();
+    }
+  }
+
+  // PALETTE RENDERING
+  function renderPalette() {
+    const container = document.getElementById('paletteList');
+    const q = document.getElementById('palSearch').value.trim().toLowerCase();
+    container.innerHTML = '';
+
+    if (activeLayer === 'floors') {
+      const btn = document.createElement('button');
+      btn.className = 'btn gold';
+      btn.style.width = '100%'; btn.style.justifyContent = 'center'; btn.style.marginBottom = '10px';
+      btn.textContent = '➕ Ajouter une zone de sol';
+      btn.onclick = () => {
+        pushHistory();
+        const id = 'fl_' + Date.now().toString(36);
+        layout.floors.push({ id, name: 'Nouveau Sol', gx: 20, gy: 20, w: 12, d: 10, style: 'carrelage', color: '#efe5d5', stroke: '#b9a387' });
+        selected = { layer: 'floors', id };
+        renderPalette(); renderInspector(); render();
+        toast('🧱 Sol ajouté');
+      };
+      container.appendChild(btn);
+      layout.floors.forEach(fl => {
+        const div = document.createElement('div');
+        div.className = 'pal-item' + (selected && selected.id === fl.id ? ' selected' : '');
+        div.style.marginBottom = '6px'; div.style.flexDirection = 'row'; div.style.padding = '8px 10px';
+        div.innerHTML = `<span style="width:14px;height:14px;border-radius:4px;background:${fl.color};border:1px solid #fff;"></span><span>${fl.name} (${fl.w}×${fl.d})</span>`;
+        div.onclick = () => { selected = { layer: 'floors', id: fl.id }; renderPalette(); renderInspector(); render(); };
+        container.appendChild(div);
+      });
+      return;
+    }
+
+    if (activeLayer === 'walls') {
+      const btn = document.createElement('button');
+      btn.className = 'btn gold';
+      btn.style.width = '100%'; btn.style.justifyContent = 'center'; btn.style.marginBottom = '10px';
+      btn.textContent = '➕ Ajouter un mur';
+      btn.onclick = () => {
+        pushHistory();
+        const id = 'wl_' + Date.now().toString(36);
+        layout.walls.push({ id, name: 'Nouveau Mur', gx: 30, gy: 20, w: 10, d: 0.48, h: 20, style: 'platre' });
+        selected = { layer: 'walls', id };
+        renderPalette(); renderInspector(); render();
+        toast('🏗️ Mur ajouté');
+      };
+      container.appendChild(btn);
+      layout.walls.forEach(wl => {
+        const div = document.createElement('div');
+        div.className = 'pal-item' + (selected && selected.id === wl.id ? ' selected' : '');
+        div.style.marginBottom = '6px'; div.style.flexDirection = 'row'; div.style.padding = '8px 10px';
+        div.innerHTML = `<span>🏗️ ${wl.name} (${wl.w}×${wl.d})</span>`;
+        div.onclick = () => { selected = { layer: 'walls', id: wl.id }; renderPalette(); renderInspector(); render(); };
+        container.appendChild(div);
+      });
+      return;
+    }
+
+    CATALOG.forEach(group => {
+      const items = group.items.filter(it => !q || it.name.toLowerCase().includes(q) || it.type.toLowerCase().includes(q));
+      if (!items.length) return;
+      const h = document.createElement('div');
+      h.className = 'cat-title';
+      h.textContent = group.cat;
+      container.appendChild(h);
+
+      const grid = document.createElement('div');
+      grid.className = 'pal-grid';
+      items.forEach(it => {
+        const card = document.createElement('div');
+        card.className = 'pal-item' + (placingDef && placingDef.type === it.type ? ' selected' : '');
+        const imgHtml = it.sprite
+          ? `<img src="assets/sprites/${it.sprite}.webp" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="pal-fallback" style="display:none;">📦</div>`
+          : `<div class="pal-fallback">🏢</div>`;
+        card.innerHTML = `${imgHtml}${it.isNew ? '<div class="pal-badge-new">NOUVEAU</div>' : ''}<span>${it.name}</span>`;
+        card.onclick = () => {
+          if (placingDef && placingDef.type === it.type) {
+            placingDef = null;
+            canvas.classList.remove('placing');
+          } else {
+            placingDef = it;
+            selected = null;
+            canvas.classList.add('placing');
+            toast('➕ Clique sur la carte pour poser : ' + it.name);
+          }
+          updateToolButtons();
+          renderPalette();
+          renderInspector();
+          render();
+        };
+        grid.appendChild(card);
+      });
+      container.appendChild(grid);
+    });
+  }
+
+  function getSelectedItem() {
+    if (!selected) return null;
+    const arr = layout[selected.layer];
+    return arr ? arr.find(x => x.id === selected.id) : null;
+  }
+
+  function renderInspector() {
+    const body = document.getElementById('inspBody');
+    const title = document.getElementById('inspTitle');
+    const idSpan = document.getElementById('inspId');
+    const item = getSelectedItem();
+
+    let warnHtml = '';
+    if (loadedCount === 0) {
+      warnHtml = `<div class="sprite-warn">💡 Place ce fichier dans <b>www/</b> (à côté de <code>index.html</code>) ou clique sur <b>📁 Sprites</b> en haut pour charger tes 73 images WebP.</div>`;
+    }
+
+    if (!item) {
+      title.textContent = 'Paramètres Carte';
+      idSpan.textContent = `${layout.map.w}×${layout.map.h}`;
+      body.innerHTML = warnHtml + `
+        <div class="field-row">
+          <div class="field"><label>Largeur (w)</label><input type="number" step="0.5" id="mW" value="${layout.map.w}"></div>
+          <div class="field"><label>Hauteur (h)</label><input type="number" step="0.5" id="mH" value="${layout.map.h}"></div>
+        </div>
+        <div class="empty-insp">
+          Clique sur un <b>objet</b>, un <b>sol</b> ou un <b>mur</b> sur la carte pour le déplacer, le pivoter ou modifier ses propriétés.<br><br>
+          <b>Raccourcis :</b><br>
+          • Glisser : déplacer l'objet<br>
+          • Clic droit / 2 doigts : bouger caméra<br>
+          • Molette : zoomer<br>
+          • <b>R</b> : pivoter 90° • <b>Suppr</b> : effacer<br>
+          • <b>Ctrl+D</b> : dupliquer • <b>Flèches</b> : ajuster
+        </div>`;
+      body.querySelector('#mW').onchange = e => { pushHistory(); layout.map.w = parseFloat(e.target.value) || 98.8; render(); };
+      body.querySelector('#mH').onchange = e => { pushHistory(); layout.map.h = parseFloat(e.target.value) || 69.6; render(); };
+      return;
+    }
+
+    idSpan.textContent = item.id;
+    if (selected.layer === 'objects') {
+      title.textContent = '📦 ' + item.type;
+      const rot = item.rot || 0;
+      body.innerHTML = warnHtml + `
+        <div class="field-row">
+          <div class="field"><label>Pos X (gx)</label><input type="number" step="0.1" id="fGx" value="${item.gx}"></div>
+          <div class="field"><label>Pos Y (gy)</label><input type="number" step="0.1" id="fGy" value="${item.gy}"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Largeur (w)</label><input type="number" step="0.1" id="fW" value="${item.w}"></div>
+          <div class="field"><label>Prof. (d)</label><input type="number" step="0.1" id="fD" value="${item.d}"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Échelle (scale)</label><input type="number" step="0.05" id="fScale" value="${item.scale || 1}"></div>
+          <div class="field"><label>Hauteur Z (gz)</label><input type="number" step="1" id="fGz" value="${item.gz || 0}"></div>
+        </div>
+        <div class="field"><label>Orientation 4 faces (R)</label>
+          <div class="rot-grid">
+            <button class="rot-btn ${rot===0?'active':''}" data-rot="0">0° Av</button>
+            <button class="rot-btn ${rot===1?'active':''}" data-rot="1">90° Av↔</button>
+            <button class="rot-btn ${rot===2?'active':''}" data-rot="2">180° Ar</button>
+            <button class="rot-btn ${rot===3?'active':''}" data-rot="3">270° Ar↔</button>
+          </div>
+        </div>
+        <div class="field"><label>Étiquette (Badge)</label><input type="text" id="fLbl" value="${(item.label||'').replace(/"/g,'&quot;')}"></div>
+        <div class="field"><label>Catégorie clic</label><input type="text" id="fCat" value="${item.cat || 'general'}"></div>
+        <div class="field-row">
+          <div class="field"><label>Fond Badge</label><input type="text" id="fBg" value="${item.badgeBg || ''}" placeholder="rgba(...) ou #hex"></div>
+          <div class="field"><label>Couleur Box</label><input type="text" id="fBox" value="${item.boxColor || ''}" placeholder="#475569"></div>
+        </div>
+        <div class="action-stack">
+          <button class="btn" id="btnSwapWD">⇄ Inverser W/D</button>
+          <button class="btn gold" id="btnDup">📑 Dupliquer</button>
+          <button class="btn danger" id="btnDel" style="grid-column:span 2;justify-content:center;">🗑️ Supprimer cet objet</button>
+        </div>
+      `;
+      const bindNum = (sel, key) => {
+        body.querySelector(sel).onchange = e => { pushHistory(); item[key] = parseFloat(e.target.value) || 0; render(); };
+      };
+      bindNum('#fGx', 'gx'); bindNum('#fGy', 'gy'); bindNum('#fW', 'w'); bindNum('#fD', 'd');
+      bindNum('#fScale', 'scale'); bindNum('#fGz', 'gz');
+      body.querySelector('#fLbl').oninput = e => { item.label = e.target.value; saveLocal(); render(); };
+      body.querySelector('#fCat').onchange = e => { pushHistory(); item.cat = e.target.value; };
+      body.querySelector('#fBg').onchange = e => { pushHistory(); item.badgeBg = e.target.value; render(); };
+      body.querySelector('#fBox').onchange = e => { pushHistory(); item.boxColor = e.target.value; render(); };
+      body.querySelectorAll('.rot-btn').forEach(b => {
+        b.onclick = () => { pushHistory(); item.rot = parseInt(b.dataset.rot, 10); renderInspector(); render(); };
+      });
+      body.querySelector('#btnSwapWD').onclick = () => { pushHistory(); const tmp = item.w; item.w = item.d; item.d = tmp; renderInspector(); render(); };
+      body.querySelector('#btnDup').onclick = duplicateSelected;
+      body.querySelector('#btnDel').onclick = deleteSelected;
+    } else if (selected.layer === 'floors') {
+      title.textContent = '🧱 Sol';
+      body.innerHTML = warnHtml + `
+        <div class="field"><label>Nom</label><input type="text" id="fName" value="${item.name||''}"></div>
+        <div class="field-row">
+          <div class="field"><label>Pos X (gx)</label><input type="number" step="0.5" id="fGx" value="${item.gx}"></div>
+          <div class="field"><label>Pos Y (gy)</label><input type="number" step="0.5" id="fGy" value="${item.gy}"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Largeur (w)</label><input type="number" step="0.5" id="fW" value="${item.w}"></div>
+          <div class="field"><label>Prof. (d)</label><input type="number" step="0.5" id="fD" value="${item.d}"></div>
+        </div>
+        <div class="field"><label>Style</label>
+          <select id="fStyle">
+            <option value="carrelage" ${item.style==='carrelage'?'selected':''}>Carrelage</option>
+            <option value="travertin" ${item.style==='travertin'?'selected':''}>Travertin</option>
+            <option value="beton" ${item.style==='beton'?'selected':''}>Béton</option>
+            <option value="bleu" ${item.style==='bleu'?'selected':''}>Bleu</option>
+            <option value="service" ${item.style==='service'?'selected':''}>Service</option>
+            <option value="sombre" ${item.style==='sombre'?'selected':''}>Sombre</option>
+          </select>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Couleur</label><input type="color" id="fCol" value="${item.color||'#efe5d5'}"></div>
+          <div class="field"><label>Bordure</label><input type="color" id="fStr" value="${item.stroke||'#b9a387'}"></div>
+        </div>
+        <button class="btn danger" id="btnDel" style="width:100%;justify-content:center;margin-top:8px;">🗑️ Supprimer ce sol</button>
+      `;
+      body.querySelector('#fName').oninput = e => { item.name = e.target.value; saveLocal(); renderPalette(); };
+      ['#fGx','gx','#fGy','gy','#fW','w','#fD','d'].forEach((_, i, a) => {
+        if (i % 2 === 0) body.querySelector(a[i]).onchange = e => { pushHistory(); item[a[i+1]] = parseFloat(e.target.value)||0; render(); };
+      });
+      body.querySelector('#fStyle').onchange = e => { pushHistory(); item.style = e.target.value; render(); };
+      body.querySelector('#fCol').oninput = e => { item.color = e.target.value; saveLocal(); render(); };
+      body.querySelector('#fStr').oninput = e => { item.stroke = e.target.value; saveLocal(); render(); };
+      body.querySelector('#btnDel').onclick = deleteSelected;
+    } else if (selected.layer === 'walls') {
+      title.textContent = '🏗️ Mur';
+      body.innerHTML = warnHtml + `
+        <div class="field"><label>Nom</label><input type="text" id="fName" value="${item.name||''}"></div>
+        <div class="field-row">
+          <div class="field"><label>Pos X (gx)</label><input type="number" step="0.5" id="fGx" value="${item.gx}"></div>
+          <div class="field"><label>Pos Y (gy)</label><input type="number" step="0.5" id="fGy" value="${item.gy}"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Largeur (w)</label><input type="number" step="0.2" id="fW" value="${item.w}"></div>
+          <div class="field"><label>Prof. (d)</label><input type="number" step="0.2" id="fD" value="${item.d}"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Hauteur (h)</label><input type="number" step="1" id="fH" value="${item.h||24}"></div>
+          <div class="field"><label>Style</label>
+            <select id="fStyle">
+              <option value="platre" ${item.style==='platre'?'selected':''}>Plâtre</option>
+              <option value="brique" ${item.style==='brique'?'selected':''}>Brique</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn danger" id="btnDel" style="width:100%;justify-content:center;margin-top:8px;">🗑️ Supprimer ce mur</button>
+      `;
+      body.querySelector('#fName').oninput = e => { item.name = e.target.value; saveLocal(); renderPalette(); };
+      ['#fGx','gx','#fGy','gy','#fW','w','#fD','d','#fH','h'].forEach((_, i, a) => {
+        if (i % 2 === 0) body.querySelector(a[i]).onchange = e => { pushHistory(); item[a[i+1]] = parseFloat(e.target.value)||0; render(); };
+      });
+      body.querySelector('#fStyle').onchange = e => { pushHistory(); item.style = e.target.value; render(); };
+      body.querySelector('#btnDel').onclick = deleteSelected;
+    }
+  }
+
+  function rotateSelected() {
+    const it = getSelectedItem();
+    if (!it || selected.layer !== 'objects') return;
+    pushHistory();
+    it.rot = ((it.rot || 0) + 1) % 4;
+    // Aligner automatiquement l'emprise au sol (w/d) lors d'une rotation 90°
+    const tmp = it.w; it.w = it.d; it.d = tmp;
+    renderInspector(); render();
+  }
+  function duplicateSelected() {
+    const it = getSelectedItem();
+    if (!it) return;
+    pushHistory();
+    const copy = clone(it);
+    copy.id = (selected.layer === 'objects' ? 'obj_' : selected.layer === 'floors' ? 'fl_' : 'wl_') + Date.now().toString(36);
+    copy.gx = Math.round((copy.gx + 2) * 100) / 100;
+    copy.gy = Math.round((copy.gy + 2) * 100) / 100;
+    layout[selected.layer].push(copy);
+    selected = { layer: selected.layer, id: copy.id };
+    renderInspector(); render();
+    toast('📑 Dupliqué');
+  }
+  function deleteSelected() {
+    if (!selected) return;
+    pushHistory();
+    layout[selected.layer] = layout[selected.layer].filter(x => x.id !== selected.id);
+    selected = null;
+    renderPalette(); renderInspector(); render();
+    toast('🗑️ Supprimé');
+  }
+  function updateCounters() {
+    document.getElementById('stCount').textContent = layout.objects.length;
+  }
+  function updateToolButtons() {
+    document.getElementById('btnToolSelect').classList.toggle('active', !placingDef);
+  }
+
+  // POINTER INTERACTIONS
+  let hoverGrid = null;
+  let draggingObj = null;
+  let dragOffset = { x: 0, y: 0 };
+  let panning = false;
+  let panStart = { x: 0, y: 0, camX: 0, camY: 0 };
+
+  function hitTest(gx, gy) {
+    if (activeLayer === 'objects') {
+      const list = [...layout.objects].sort((a, b) => (b.gx + b.w*0.5 + b.gy + b.d*0.5) - (a.gx + a.w*0.5 + a.gy + a.d*0.5));
+      for (const o of list) {
+        if (gx >= o.gx - 0.3 && gx <= o.gx + o.w + 0.3 && gy >= o.gy - 0.3 && gy <= o.gy + o.d + 0.3) {
+          return { layer: 'objects', item: o };
+        }
+      }
+    } else if (activeLayer === 'walls') {
+      for (const w of layout.walls) {
+        if (gx >= w.gx - 0.6 && gx <= w.gx + w.w + 0.6 && gy >= w.gy - 0.6 && gy <= w.gy + w.d + 0.6) {
+          return { layer: 'walls', item: w };
+        }
+      }
+    } else if (activeLayer === 'floors') {
+      for (let i = layout.floors.length - 1; i >= 0; i--) {
+        const f = layout.floors[i];
+        if (gx >= f.gx && gx <= f.gx + f.w && gy >= f.gy && gy <= f.gy + f.d) {
+          return { layer: 'floors', item: f };
+        }
+      }
+    }
+    return null;
+  }
+
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+  canvas.addEventListener('pointerdown', e => {
+    const rect = canvas.getBoundingClientRect();
+    const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+    const g = screenToGrid(sx, sy);
+
+    if (e.button === 2 || e.button === 1 || e.shiftKey) {
+      panning = true;
+      panStart = { x: e.clientX, y: e.clientY, camX, camY };
+      canvas.classList.add('dragging');
+      canvas.setPointerCapture(e.pointerId);
+      return;
+    }
+
+    if (placingDef && activeLayer === 'objects') {
+      pushHistory();
+      const newObj = {
+        id: 'obj_' + (layout.objects.length + 1) + '_' + Date.now().toString(36).slice(-3),
+        type: placingDef.type,
+        gx: snap(g.gx - placingDef.w * 0.5),
+        gy: snap(g.gy - placingDef.d * 0.5),
+        w: placingDef.w, d: placingDef.d,
+        gz: placingDef.gz || 0, h: placingDef.h || 12,
+        scale: 1.0, flipX: false,
+        label: placingDef.label || '',
+        cat: placingDef.catId || 'general',
+        badgeBg: '', boxColor: placingDef.boxColor || '',
+        rot: placingDef.rot || 0
+      };
+      layout.objects.push(newObj);
+      selected = { layer: 'objects', id: newObj.id };
+      renderInspector(); render();
+      toast('✅ Posé : ' + placingDef.name);
+      return;
+    }
+
+    const hit = hitTest(g.gx, g.gy);
+    if (hit) {
+      selected = { layer: hit.layer, id: hit.item.id };
+      draggingObj = hit.item;
+      dragOffset = { x: g.gx - hit.item.gx, y: g.gy - hit.item.gy };
+      pushHistory();
+      canvas.setPointerCapture(e.pointerId);
+      renderPalette(); renderInspector(); render();
+    } else {
+      selected = null;
+      panning = true;
+      panStart = { x: e.clientX, y: e.clientY, camX, camY };
+      canvas.classList.add('dragging');
+      canvas.setPointerCapture(e.pointerId);
+      renderInspector(); render();
+    }
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    const rect = canvas.getBoundingClientRect();
+    const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+    const g = screenToGrid(sx, sy);
+    hoverGrid = g;
+    document.getElementById('stCoord').textContent = `${g.gx.toFixed(1)}, ${g.gy.toFixed(1)}`;
+
+    if (panning) {
+      camX = panStart.camX + (e.clientX - panStart.x) / zoom;
+      camY = panStart.camY + (e.clientY - panStart.y) / zoom;
+      render();
+      return;
+    }
+    if (draggingObj) {
+      draggingObj.gx = snap(g.gx - dragOffset.x);
+      draggingObj.gy = snap(g.gy - dragOffset.y);
+      const gxInp = document.getElementById('fGx');
+      const gyInp = document.getElementById('fGy');
+      if (gxInp) gxInp.value = draggingObj.gx;
+      if (gyInp) gyInp.value = draggingObj.gy;
+      saveLocal();
+      render();
+      return;
+    }
+    if (placingDef) render();
+  });
+
+  canvas.addEventListener('pointerup', () => {
+    panning = false;
+    draggingObj = null;
+    canvas.classList.remove('dragging');
+  });
+
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    const factor = e.deltaY > 0 ? 0.90 : 1.11;
+    zoom = Math.max(0.12, Math.min(2.2, zoom * factor));
+    document.getElementById('stZoom').textContent = Math.round(zoom * 100) + '%';
+    render();
+  }, { passive: false });
+
+  // KEYBOARD SHORTCUTS
+  window.addEventListener('keydown', e => {
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+    if (e.key === 'Escape') { placingDef = null; selected = null; canvas.classList.remove('placing'); updateToolButtons(); renderPalette(); renderInspector(); render(); }
+    else if (e.key.toLowerCase() === 'r') rotateSelected();
+    else if (e.key === 'Delete' || e.key === 'Backspace') deleteSelected();
+    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
+    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
+    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') { e.preventDefault(); duplicateSelected(); }
+    else if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) {
+      const it = getSelectedItem();
+      if (!it) return;
+      e.preventDefault();
+      const step = e.shiftKey ? 1.0 : (snapStep || 0.2);
+      if (e.key === 'ArrowUp') it.gy = Math.round((it.gy - step) * 100) / 100;
+      if (e.key === 'ArrowDown') it.gy = Math.round((it.gy + step) * 100) / 100;
+      if (e.key === 'ArrowLeft') it.gx = Math.round((it.gx - step) * 100) / 100;
+      if (e.key === 'ArrowRight') it.gx = Math.round((it.gx + step) * 100) / 100;
+      saveLocal(); renderInspector(); render();
+    }
+  });
+
+  // TOOLBAR BUTTONS
+  document.getElementById('btnToolSelect').onclick = () => { placingDef = null; canvas.classList.remove('placing'); updateToolButtons(); renderPalette(); render(); };
+  document.getElementById('btnToolRotate').onclick = rotateSelected;
+  document.getElementById('btnUndo').onclick = undo;
+  document.getElementById('btnRedo').onclick = redo;
+  document.getElementById('btnSnap').onclick = e => {
+    snapStep = snapStep === 0.5 ? 0.1 : (snapStep === 0.1 ? 0 : 0.5);
+    e.currentTarget.textContent = snapStep ? `🧲 Aimant ${snapStep}` : '🧲 Libre';
+    e.currentTarget.classList.toggle('active', snapStep > 0);
+  };
+  document.getElementById('btnGrid').onclick = e => { showGrid = !showGrid; e.currentTarget.classList.toggle('active', showGrid); render(); };
+  document.getElementById('btnCollisions').onclick = e => { showCollisions = !showCollisions; e.currentTarget.classList.toggle('active', showCollisions); render(); };
+  document.getElementById('btnBadges').onclick = e => { showBadges = !showBadges; e.currentTarget.classList.toggle('active', showBadges); render(); };
+
+  document.querySelectorAll('.mode-tab').forEach(btn => {
+    btn.onclick = () => {
+      activeLayer = btn.dataset.layer;
+      placingDef = null; selected = null;
+      canvas.classList.remove('placing');
+      document.querySelectorAll('.mode-tab').forEach(b => b.classList.toggle('active', b === btn));
+      updateToolButtons(); renderPalette(); renderInspector(); render();
+    };
+  });
+  document.getElementById('palSearch').oninput = renderPalette;
+  document.querySelectorAll('.cam-pill').forEach(b => b.onclick = () => focusPreset(b.dataset.cam));
+
+  // LOAD SPRITES FOLDER PICKER
+  document.getElementById('dirSprites').onchange = e => {
+    const files = Array.from(e.target.files || []);
+    let count = 0;
+    files.forEach(f => {
+      if (!f.name.endsWith('.webp') && !f.name.endsWith('.png')) return;
+      const key = f.name.replace(/\.(webp|png)$/i, '');
+      const url = URL.createObjectURL(f);
+      const im = new Image();
+      im.onload = () => {
+        if (!SPRITES[key] || !SPRITES[key]._customLoaded) {
+          loadedCount = Object.values(SPRITES).filter(x => x.complete && x.naturalWidth > 0).length;
+          updateSpriteCounter();
+        }
+        render();
+      };
+      im._customLoaded = true;
+      im.src = url;
+      SPRITES[key] = im;
+      count++;
+    });
+    toast(`📁 ${count} sprites chargés depuis le dossier !`);
+    setTimeout(() => { renderPalette(); renderInspector(); render(); }, 200);
+  };
+
+  // IMPORT JSON OR isoRenderer.js
+  document.getElementById('fileImport').onchange = e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        let txt = ev.target.result;
+        const m = txt.match(/const\s+CUSTOM_LAYOUT\s*=\s*(\{[\s\S]*?\});/);
+        const parsed = JSON.parse(m ? m[1] : txt);
+        if (!parsed.map || !parsed.objects) throw new Error('Format invalide');
+        pushHistory();
+        layout = parsed;
+        selected = null;
+        saveLocal();
+        renderPalette(); renderInspector(); updateCounters(); focusPreset('magasin');
+        toast('📥 Plan importé avec succès !');
+      } catch (err) {
+        toast('⚠️ Impossible de lire ce fichier (' + err.message + ')');
+      }
+    };
+    reader.readAsText(f);
+    e.target.value = '';
+  };
+
+  // EXPORT MODAL
+  const modal = document.getElementById('exportModal');
+  document.getElementById('btnExportModal').onclick = () => {
+    const line = '  const CUSTOM_LAYOUT = ' + JSON.stringify(layout) + ';';
+    document.getElementById('exportText').value = line;
+    modal.classList.add('open');
+  };
+  document.getElementById('btnCloseExport').onclick = () => modal.classList.remove('open');
+  document.getElementById('btnCopyLine').onclick = () => {
+    const txt = document.getElementById('exportText').value;
+    navigator.clipboard.writeText(txt).then(() => toast('📋 Ligne CUSTOM_LAYOUT copiée !'));
+  };
+  document.getElementById('btnDownloadJson').onclick = () => {
+    const blob = new Blob([JSON.stringify(layout, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'super_u_layout_v23.json';
+    a.click();
+    toast('💾 super_u_layout_v23.json téléchargé');
+  };
+
+  document.getElementById('btnResetV23').onclick = () => {
+    if (!confirm('Réinitialiser la carte avec le plan Super U v23 par défaut ?')) return;
+    pushHistory();
+    layout = clone(DEFAULT_LAYOUT);
+    selected = null;
+    saveLocal();
+    renderPalette(); renderInspector(); updateCounters(); focusPreset('magasin');
+    toast('♻️ Carte v23 restaurée');
+  };
+
+  // RESIZE & INIT
+  function resize() {
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    width = canvas.clientWidth; height = canvas.clientHeight;
+    canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    render();
+  }
+  window.addEventListener('resize', resize);
+  loadDefaultSprites();
+  renderPalette();
+  renderInspector();
+  updateCounters();
+  resize();
+  focusPreset('magasin');
+})();
+</script>
+</body>
+</html>

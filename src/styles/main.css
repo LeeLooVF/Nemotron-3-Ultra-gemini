@@ -1,0 +1,6 @@
+/* Point d'entrée CSS modulaire — SuperMarket U Tycoon v26 */
+@import './variables.css';
+@import './hud.css';
+@import './screens.css';
+@import './employees.css';
+@import './theme-v20.css';
