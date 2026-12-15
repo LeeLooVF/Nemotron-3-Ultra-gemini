@@ -128,6 +128,8 @@ export interface ArticlePlancheConfig {
   id: number;
   file: string;
   driveId: string;
+  dept?: string;
+  title?: string;
 }
 
 export interface ProductConfig {
