@@ -8,6 +8,8 @@ on:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    env:
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
 
     steps:
       - name: 1. Récupérer le dépôt GitHub
@@ -78,17 +80,21 @@ jobs:
           retention-days: 30
 
       - name: 13. Compiler l'APK Release signé (optionnel si KEYSTORE_BASE64 configuré)
-        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
+        if: env.KEYSTORE_BASE64 != ''
         working-directory: android
         run: |
           echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > app/release.keystore
-          ./gradlew assembleRelease             -Pandroid.injected.signing.store.file=release.keystore             -Pandroid.injected.signing.store.password="${{ secrets.KEYSTORE_PASSWORD }}"             -Pandroid.injected.signing.key.alias="${{ secrets.KEY_ALIAS }}"             -Pandroid.injected.signing.key.password="${{ secrets.KEY_PASSWORD }}"
+          ./gradlew assembleRelease \
+            -Pandroid.injected.signing.store.file=release.keystore \
+            -Pandroid.injected.signing.store.password="${{ secrets.KEYSTORE_PASSWORD }}" \
+            -Pandroid.injected.signing.key.alias="${{ secrets.KEY_ALIAS }}" \
+            -Pandroid.injected.signing.key.password="${{ secrets.KEY_PASSWORD }}"
           VER=$(grep -o '"version":[0-9]*' ../src/game/config/layout.ts | head -n1 | cut -d':' -f2)
           VER=${VER:-26}
           cp app/build/outputs/apk/release/app-release.apk "../SuperMarketU-Tycoon-v${VER}-release-build${{ github.run_number }}.apk"
 
       - name: 14. Publier l'APK Release (optionnel)
-        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
+        if: env.KEYSTORE_BASE64 != ''
         uses: actions/upload-artifact@v4
         with:
           name: SuperMarketU-Tycoon-v26-release-build-${{ github.run_number }}
