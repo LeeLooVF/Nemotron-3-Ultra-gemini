@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
+import { PRODUCTS } from '../src/game/config';
 import { EventBus, SimulationEngine, StateManager } from '../src/game/engine';
 
 describe('SimulationEngine — Horloge, Manu, Employés & Produits', () => {
@@ -76,11 +77,16 @@ describe('SimulationEngine — Horloge, Manu, Employés & Produits', () => {
     state.money = 5000;
     state.storeLevel = 5;
 
-    // Trouver un produit débloqué non implanté
-    const candidate = Object.keys(state.implantedProducts).length > 0 ? 'p_50' : 'p_1';
-    const wasImp = !!state.implantedProducts[candidate];
-    const r1 = sim.toggleProduct(candidate);
+    const candidate = PRODUCTS.find(p => !p.starter && p.unlockLvl <= state.storeLevel);
+    expect(candidate).toBeDefined();
+    if (!candidate) return;
+
+    const r1 = sim.toggleProduct(candidate.id);
     expect(r1.ok).toBe(true);
-    expect(!!state.implantedProducts[candidate]).toBe(!wasImp);
+    expect(!!state.implantedProducts[candidate.id]).toBe(true);
+
+    const r2 = sim.toggleProduct(candidate.id);
+    expect(r2.ok).toBe(true);
+    expect(!!state.implantedProducts[candidate.id]).toBe(false);
   });
 });

@@ -84,11 +84,7 @@ jobs:
         working-directory: android
         run: |
           echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > app/release.keystore
-          ./gradlew assembleRelease \
-            -Pandroid.injected.signing.store.file=release.keystore \
-            -Pandroid.injected.signing.store.password="${{ secrets.KEYSTORE_PASSWORD }}" \
-            -Pandroid.injected.signing.key.alias="${{ secrets.KEY_ALIAS }}" \
-            -Pandroid.injected.signing.key.password="${{ secrets.KEY_PASSWORD }}"
+          ./gradlew assembleRelease             -Pandroid.injected.signing.store.file=release.keystore             -Pandroid.injected.signing.store.password="${{ secrets.KEYSTORE_PASSWORD }}"             -Pandroid.injected.signing.key.alias="${{ secrets.KEY_ALIAS }}"             -Pandroid.injected.signing.key.password="${{ secrets.KEY_PASSWORD }}"
           VER=$(grep -o '"version":[0-9]*' ../src/game/config/layout.ts | head -n1 | cut -d':' -f2)
           VER=${VER:-26}
           cp app/build/outputs/apk/release/app-release.apk "../SuperMarketU-Tycoon-v${VER}-release-build${{ github.run_number }}.apk"
